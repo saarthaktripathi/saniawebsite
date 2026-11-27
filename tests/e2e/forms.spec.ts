@@ -11,7 +11,7 @@ test.describe("enquiry forms through the UI", () => {
   test("QA-012: a valid general enquiry is saved and shows a genuine reference", async ({ page }) => {
     await page.goto("/enquiry/general");
     await page.getByLabel("Full name").fill("Playwright Tester");
-    await page.getByLabel("Email").fill(`e2e+${Date.now()}@example.com`);
+    await page.getByRole("textbox", { name: "Email", exact: true }).fill(`e2e+${Date.now()}@example.com`);
     await page.getByLabel("Phone number").fill("9876501234");
     await page.getByLabel("Your city").fill("Bengaluru");
     await page.getByLabel("Nature of enquiry").selectOption("Feedback");

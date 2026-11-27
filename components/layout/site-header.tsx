@@ -134,7 +134,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container-brand flex h-[72px] items-center justify-between gap-4">
         <Logo height={34} />
-        <nav ref={navRef} aria-label="Main" className="hidden lg:block">
+        <nav ref={navRef} aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
             {PRIMARY_NAV.map((section, i) => (
               <DesktopMenu
@@ -160,7 +160,7 @@ export function SiteHeader() {
             onClick={() => setMobileOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={mobileOpen}
-            className="grid min-h-11 min-w-11 place-items-center rounded-control hover:bg-athens lg:hidden"
+            className="grid min-h-11 min-w-11 place-items-center rounded-control hover:bg-athens xl:hidden"
           >
             <Menu aria-hidden className="size-6" />
             <span className="sr-only">Open menu</span>
