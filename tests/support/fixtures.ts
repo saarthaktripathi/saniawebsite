@@ -8,10 +8,13 @@ export const CTX = { requestId: "test-request-0001", ipHash: "iphash" };
 /** Clears transactional data between tests; reference data from the seed is kept. */
 export async function resetData() {
   setEmailProviderForTests(null);
+  // Reference data (departments, categories, roles, platforms) must survive: owners are cleared
+  // first and users are deleted without CASCADE so nothing seeded is truncated transitively.
+  await db.department.updateMany({ data: { primaryOwnerId: null, backupOwnerId: null, active: true, slaHours: null } });
   await db.$executeRawUnsafe(`TRUNCATE enquiry, contact, organization, organization_membership, consent_record, outbox_message, notification_log,
     idempotency_record, "rateLimit", webhook_event, privacy_request, audit_log, partnership_application, partnership, department_member,
-    session, account, "twoFactor", user_role, "user" RESTART IDENTITY CASCADE`);
-  await db.department.updateMany({ data: { primaryOwnerId: null, backupOwnerId: null, active: true, slaHours: null } });
+    session, account, "twoFactor", user_role RESTART IDENTITY CASCADE`);
+  await db.user.deleteMany();
 }
 
 let n = 0;
