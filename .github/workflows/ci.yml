@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sania_test
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sania_test
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sania_test
+      SITE_URL: http://localhost:3000
+      RELEASE_STAGE: preview
+      SITE_INDEXING: disabled
+      BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      HASH_PEPPER: ci-only-pepper-ci-only-pepper
+      OUTBOX_WORKER_SECRET: ci-only-outbox-secret-ci-only-outbox-secret
+      MFA_REQUIRED: "true"
+      EMAIL_PROVIDER: none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Dependency audit (report only — see docs/security.md "Dependency audit")
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
