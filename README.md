@@ -35,9 +35,16 @@ cp .env.example .env                 # then generate secrets (see comments in th
 npm run db:start                     # terminal 1: embedded PostgreSQL (UTF-8) on 127.0.0.1:54329
 npm run db:deploy && npm run db:seed # terminal 2: schema + reference data
 ADMIN_EMAIL=you@company.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='a long passphrase' npm run admin:create
-npm run dev                          # http://localhost:3000  (admin: /admin)
+npm run local                        # build + production server: http://localhost:3000 (admin: /admin)
 npm run outbox:work                  # optional: deliver queued notifications
 ```
+
+Use `npm run local` to browse or test the site: every page is prebuilt and opens instantly. Use `npm run dev` only while editing code.
+
+### Troubleshooting local runs
+- **Pages keep "compiling" or reloading in `npm run dev`.** This is how development mode works: each page is compiled the first time you open it, and the hot-reload client reloads open tabs whenever the server restarts or files change. Browser tabs left open from an earlier server also reconnect and reload. Close old tabs and use `npm run local` instead.
+- **"Port 3000 is in use" / a stopped server still answers.** Stopping `npm` can leave the Next.js child process running. Find it with `netstat -ano | findstr :3000` and end that PID.
+- **Database won't start or resets connections.** Stop it cleanly with `node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe -D .data/postgres stop -m fast`, then `npm run db:start`.
 
 `MFA_REQUIRED=true` (the default) forces TOTP enrolment at first admin sign-in.
 
@@ -48,7 +55,7 @@ npm run typecheck        # tsc --noEmit (strict)
 npm run lint             # ESLint (next/core-web-vitals + typescript)
 npm test                 # unit tests (no database)
 npm run test:integration # DB-backed tests against TEST_DATABASE_URL (sania_test only)
-npm run test:e2e         # Playwright: navigation, forms, 360–1920 px, axe WCAG 2.2 AA
+npm run test:e2e         # Playwright against the production server (run `npm run build` first)
 npm run routes:check     # all 111 manifest routes against a running server
 npm run build            # production build
 ```
@@ -71,6 +78,7 @@ The git history is organised by stage; every bug has its own `fix:` commit expla
 | 10. Lint | ESLint clean | Ref read during render and a mutated render variable → state-based previous-value pattern and index-derived backgrounds |
 | 11. E2E | Playwright desktop + mobile, 360–1920 px, axe WCAG 2.2 AA | **Header overflowed 69 px at 1024 px** → desktop nav from 1280 px. Ambiguous `getByLabel("Email")` → role-based selector |
 | 12. Release prep | CI, docs, release-gate status | `npm audit` flags Prisma CLI tooling only → report-only step, documented |
+| 13. Render & local production run | Render Blueprint; local production preview | `next start` warned about `output: "standalone"` → removed. HSTS/`upgrade-insecure-requests`/secure cookies were tied to NODE_ENV and broke `http://localhost` → tied to an https `SITE_URL`. **Admin sign-in was broken in production**: `/admin/login` was prerendered, so the nonce CSP blocked all its scripts. The dev server hid it → admin is always rendered per request, and E2E now runs against the production build with an admin sign-in test |
 
 ## Documentation
 
