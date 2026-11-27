@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/*
+ * Sania design tokens. Source of truth: config/brand.ts (brand book references there).
+ * Only brand-book colours are defined; functional states reuse brand tone scales.
+ */
+@theme {
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+
+  /* Core brand colours (p.22) */
+  --color-royal: #2e3a97;
+  --color-royal-700: #232c71;
+  --color-royal-800: #171d4a;
+  --color-royal-500: #3a4ac0;
+  --color-royal-300: #868fda;
+  --color-royal-200: #adb4e6;
+  --color-royal-50: #fbfbfe;
+  --color-athens: #f0f0f2;
+  --color-ink: #030015;
+
+  /* Neutral text/border tones from the Black Russian scale (p.30) */
+  --color-ink-800: #1c1a2c;
+  --color-ink-700: #353344;
+  --color-ink-600: #4f4d5b;
+  --color-ink-500: #686673;
+  --color-ink-400: #81808a;
+  --color-ink-300: #9a99a1;
+  --color-ink-200: #b3b3b9;
+  --color-ink-100: #cdccd0;
+
+  /* Sister-company colours (p.23) with AA-safe deep tones from their scales (pp.25–29) */
+  --color-jewel: #0f572c;
+  --color-jewel-600: #168242;
+  --color-jewel-50: #d3f7e2;
+  --color-atlantis: #b7d437;
+  --color-atlantis-800: #4f5c14;
+  --color-atlantis-50: #d5e689;
+  --color-scampi: #5358a6;
+  --color-scampi-700: #424685;
+  --color-scampi-50: #b8badb;
+  --color-flamingo: #ed5735;
+  --color-flamingo-700: #ad2d0f;
+  --color-flamingo-50: #f5a593;
+  --color-meadow: #19b194;
+  --color-meadow-800: #0d594b;
+  --color-meadow-50: #a6f2e4;
+
+  /* Functional states mapped onto brand tones */
+  --color-success: #168242;
+  --color-success-bg: #d3f7e2;
+  --color-warning: #4f5c14;
+  --color-warning-bg: #d5e689;
+  --color-danger: #ad2d0f;
+  --color-danger-bg: color-mix(in srgb, #ed5735 12%, #ffffff);
+  --color-info: #2e3a97;
+  --color-info-bg: #fbfbfe;
+
+  /* Typography scale (p.38: H1 48/100%/-3%, Body 24/140%/-2%, Button 24/auto/-2%) */
+  --text-display: 3rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.03em;
+  --text-h2: 2.25rem;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.3;
+  --text-h4--letter-spacing: -0.02em;
+  --text-lead: 1.5rem;
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.02em;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: -0.01em;
+  --text-small: 1rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.4;
+
+  --radius-card: 1.5rem;
+  --radius-control: 0.5rem;
+
+  --breakpoint-md: 48rem; /* tablet grid (8 col) */
+  --breakpoint-lg: 64rem; /* desktop grid (12 col) */
+
+  --shadow-card: 0 1px 2px rgb(3 0 21 / 0.06), 0 8px 24px rgb(3 0 21 / 0.06);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: 16px;
+    --margin: 16px;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --gutter: 20px;
+      --margin: 32px;
+    }
+  }
+  @media (width >= 64rem) {
+    :root {
+      --gutter: 24px;
+      --margin: clamp(32px, 7.5vw, 96px);
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-athens font-sans text-body font-medium text-ink antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-royal-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container-brand {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  max-width: calc(1140px + 2 * var(--margin));
+}
+
+@utility grid-brand {
+  display: grid;
+  gap: var(--gutter);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@utility text-h1 {
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+@utility prose-sania {
+  & p { margin-block: 0 1rem; }
+  & ul { list-style: disc; padding-left: 1.25rem; margin-block: 0 1rem; }
+  & ol { list-style: decimal; padding-left: 1.25rem; margin-block: 0 1rem; }
+  & li { margin-block: 0.25rem; }
+  & h2 { font-size: var(--text-h3); font-weight: 700; margin-block: 2rem 0.75rem; letter-spacing: -0.02em; }
+  & h3 { font-size: var(--text-h4); font-weight: 700; margin-block: 1.5rem 0.5rem; }
+  & a { color: var(--color-royal); text-decoration: underline; }
+}
