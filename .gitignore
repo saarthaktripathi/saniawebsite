@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+.data/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+/lib/generated/
+.idea/workspace.xml
