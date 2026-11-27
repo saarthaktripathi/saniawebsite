@@ -5,16 +5,25 @@
  *
  * The password must be 12+ characters. MFA enrolment is enforced at first sign-in when
  * MFA_REQUIRED=true. Never commit or share these values.
+ *
+ * `--if-missing` (used on hosted start-up) does nothing when ADMIN_* is unset or a Super Admin
+ * already exists, so restarts never reset an existing password.
  */
 import "dotenv/config";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/database/client";
 import { hashPassword, passwordProblems } from "@/lib/auth/password";
 
+const ifMissing = process.argv.includes("--if-missing");
+
 async function main() {
   const email = (process.env.ADMIN_EMAIL ?? "").toLowerCase().trim();
   const name = (process.env.ADMIN_NAME ?? "").trim();
   const password = process.env.ADMIN_PASSWORD ?? "";
+  if (ifMissing) {
+    if (!email || !name || !password) return console.log("admin bootstrap skipped (ADMIN_* not set)");
+    if (await db.userRole.count({ where: { roleKey: "SUPER_ADMIN" } })) return console.log("admin bootstrap skipped (a Super Admin exists)");
+  }
   if (!email || !name || !password) throw new Error("Set ADMIN_EMAIL, ADMIN_NAME and ADMIN_PASSWORD.");
   const problems = passwordProblems(password, email);
   if (problems.length) throw new Error(`Weak password: ${problems.join(" ")}`);

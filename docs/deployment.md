@@ -11,11 +11,26 @@
 Never share databases, secrets or email senders between environments.
 
 ## Infrastructure requirements
-- Node.js 22+ host (the app builds as `output: "standalone"`): any container platform or VM.
+- Node.js 22+ host running `npm run start:prod` (Render, any container platform or VM).
 - Managed PostgreSQL 16+ **with UTF-8 encoding**, TLS, automated daily backups + point-in-time recovery, encryption at rest.
 - TLS at the edge (HTTPS only; HSTS is sent in production). Set `TRUST_PROXY=true` only behind a proxy that overwrites `X-Forwarded-For`.
 - A scheduler for the outbox (every minute) and retention (daily).
 - Uptime monitor on `/api/health`; error monitoring and log aggregation (logs are JSON on stdout/stderr).
+
+## Deploying to Render (preview / staging)
+
+`render.yaml` is a Render Blueprint that creates a UTF-8 PostgreSQL 16 database and the web service in Singapore.
+
+1. Render dashboard → **New +** → **Blueprint** → connect GitHub and select this repository.
+2. Fill in the prompted values:
+   - `SITE_URL`: `https://sania-job-bowl.onrender.com` (or the URL Render shows if that name is taken, no trailing slash). If you are unsure, enter it after the first deploy and redeploy. Forms reject posts from any other origin.
+   - `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` (12+ characters): the first Super Admin.
+3. **Apply**. Render builds (`npm ci && npm run build`), then starts with `npm run start:prod`, which applies migrations, seeds reference data and creates the first Super Admin.
+4. Open `https://<service>.onrender.com/api/health`; expect `{"status":"ok","db":"ok"}`.
+5. Sign in at `/admin`, enrol MFA, then delete `ADMIN_PASSWORD` from the service's environment (it is never used again).
+6. Pushes to `main` redeploy automatically. CI should be green before pushing.
+
+Free-plan limits: the web service sleeps after inactivity (first request takes about a minute), the free database expires after 30 days and has no backups, and Render cron jobs are not free, so queued notifications are not delivered (`EMAIL_PROVIDER=none` anyway). For production use paid plans, a custom domain, daily backups, and a cron job calling `POST /api/v1/internal/outbox` every minute with `Authorization: Bearer $OUTBOX_WORKER_SECRET`.
 
 ## Environment variables
 See `.env.example` — every variable is documented there. Secrets (`BETTER_AUTH_SECRET`, `HASH_PEPPER`, `OUTBOX_WORKER_SECRET`, `SMTP_URL`, `WEBHOOK_SECRET_EMAIL`, `ANTHROPIC_API_KEY`) belong in the platform's secret manager. `lib/env.ts` validates variables at first use and refuses example secrets in production.

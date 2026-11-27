@@ -35,7 +35,6 @@ const commonHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  output: "standalone",
   serverExternalPackages: ["@node-rs/argon2", "pg", "embedded-postgres", "nodemailer"],
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {

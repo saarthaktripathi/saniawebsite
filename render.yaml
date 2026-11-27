@@ -1,0 +1,72 @@
+# Render Blueprint — PREVIEW / staging deployment of the Sania Job Bowl website.
+# Render dashboard: New + > Blueprint > select this repository.
+# Render creates the database, generates the secrets marked generateValue, and prompts for
+# the values marked `sync: false`. See docs/deployment.md "Deploying to Render".
+#
+# The free plans are for a trial only (the web service sleeps when idle; free Postgres expires
+# after 30 days and has no backups). Use paid plans for production.
+
+databases:
+  - name: sania-db
+    plan: free
+    region: singapore
+    databaseName: sania
+    user: sania
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: sania-job-bowl
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci && npm run build
+    # Applies pending migrations (non-destructive), refreshes reference data, creates the first
+    # Super Admin only if ADMIN_* are set and none exists, then serves.
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sania-db
+          property: connectionString
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      # The service's public URL with no trailing slash, e.g. https://sania-job-bowl.onrender.com
+      # It MUST match the address people use: forms reject posts from any other origin.
+      - key: SITE_URL
+        sync: false
+      # Keep the pre-release banner and block search engines until the release gates pass.
+      - key: RELEASE_STAGE
+        value: preview
+      - key: SITE_INDEXING
+        value: disabled
+      - key: MFA_REQUIRED
+        value: "true"
+      # Render's proxy sets X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: "true"
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: HASH_PEPPER
+        generateValue: true
+      - key: OUTBOX_WORKER_SECRET
+        generateValue: true
+      # No email delivery until a domain-authenticated sender is approved (DEV-053):
+      # messages are queued and marked SKIPPED, enquiries are still saved.
+      - key: EMAIL_PROVIDER
+        value: none
+      - key: AI_PROVIDER
+        value: none
+      # First Super Admin (used once at start-up). Remove ADMIN_PASSWORD after the first sign-in.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
