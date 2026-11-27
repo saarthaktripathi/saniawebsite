@@ -12,6 +12,10 @@ import { logger } from "@/lib/logging/logger";
  */
 
 function dbConfigured(): boolean {
+  // Never query during `next build`: hosts such as Render may not expose the database to the build
+  // step, and every page would wait on connection timeouts. Pages are prerendered with the safe
+  // defaults and pick up live data on the first ISR revalidation after start-up.
+  if (process.env.NEXT_PHASE === "phase-production-build") return false;
   return Boolean(process.env.DATABASE_URL);
 }
 
