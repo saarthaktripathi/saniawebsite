@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 export type ActionResult = { ok: boolean; message: string; fields?: Record<string, string> } | null;
@@ -9,9 +9,10 @@ export type FormAction = (prev: ActionResult, formData: FormData) => Promise<Act
 /** Transient, accessible confirmation/error message (toast). */
 export function Toast({ result }: { result: ActionResult }) {
   const [visible, setVisible] = useState(true);
-  const seen = useRef(result);
-  if (seen.current !== result) {
-    seen.current = result;
+  // Re-show the toast whenever a new result arrives (state-based "previous value" pattern).
+  const [seen, setSeen] = useState(result);
+  if (seen !== result) {
+    setSeen(result);
     setVisible(true);
   }
   useEffect(() => {

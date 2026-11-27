@@ -69,23 +69,22 @@ export function VerticalLanding({
   const meta = verticals[c.key];
   const accent = verticalAccents[c.key];
   const base = `/verticals/${c.key}`;
-  let tone: "default" | "white" = "white";
-  const nextTone = () => (tone = tone === "white" ? "default" : "white");
-
-  const sections: Record<VerticalSectionKey, () => React.ReactNode> = {
-    audiences: () => (
-      <Section key="audiences" id="who" tone={nextTone()} eyebrow="Who it is for" title={c.audiences.title} intro={c.audiences.intro}>
+  type Tone = "default" | "white";
+  // Backgrounds alternate by position, so each vertical's own section order stays readable.
+  const sections: Record<VerticalSectionKey, (tone: Tone) => React.ReactNode> = {
+    audiences: (tone) => (
+      <Section key="audiences" id="who" tone={tone} eyebrow="Who it is for" title={c.audiences.title} intro={c.audiences.intro}>
         <CardsGrid items={c.audiences.items} />
       </Section>
     ),
-    coreServices: () => (
-      <Section key="core" id="services" tone={nextTone()} eyebrow="Core services" title={c.coreServices.title} intro={c.coreServices.intro}>
+    coreServices: (tone) => (
+      <Section key="core" id="services" tone={tone} eyebrow="Core services" title={c.coreServices.title} intro={c.coreServices.intro}>
         <CardsGrid items={c.coreServices.items} />
       </Section>
     ),
-    features: () =>
+    features: (tone) =>
       c.features.length ? (
-        <Section key="features" id="highlights" tone={nextTone()}>
+        <Section key="features" id="highlights" tone={tone}>
           <div className="space-y-12">
             {c.features.map((f) => (
               <FeatureBlock key={f.title} feature={f} accent={accent.base} />
@@ -93,23 +92,23 @@ export function VerticalLanding({
           </div>
         </Section>
       ) : null,
-    serviceModels: () => (
-      <Section key="models" id="models" tone={nextTone()} eyebrow="Service models" title={c.serviceModels.title} intro={c.serviceModels.intro}>
+    serviceModels: (tone) => (
+      <Section key="models" id="models" tone={tone} eyebrow="Service models" title={c.serviceModels.title} intro={c.serviceModels.intro}>
         <CardsGrid items={c.serviceModels.items} />
       </Section>
     ),
-    howItWorks: () => (
-      <Section key="how" id="how-it-works" tone={nextTone()} eyebrow="How it works" title={c.howItWorks.title}>
+    howItWorks: (tone) => (
+      <Section key="how" id="how-it-works" tone={tone} eyebrow="How it works" title={c.howItWorks.title}>
         <Steps steps={c.howItWorks.steps} />
       </Section>
     ),
-    eligibility: () => (
-      <Section key="eligibility" id="eligibility" tone={nextTone()} eyebrow="Eligibility" title={c.eligibility.title} intro={c.eligibility.intro}>
+    eligibility: (tone) => (
+      <Section key="eligibility" id="eligibility" tone={tone} eyebrow="Eligibility" title={c.eligibility.title} intro={c.eligibility.intro}>
         <CheckList items={c.eligibility.items} />
       </Section>
     ),
-    operationalProcess: () => (
-      <Section key="ops" id="process" tone={nextTone()} eyebrow="Operational process" title={c.operationalProcess.title} intro={c.operationalProcess.intro}>
+    operationalProcess: (tone) => (
+      <Section key="ops" id="process" tone={tone} eyebrow="Operational process" title={c.operationalProcess.title} intro={c.operationalProcess.intro}>
         <ol className="relative space-y-4 border-l-2 pl-6 md:pl-8" style={{ borderColor: accent.base }}>
           {c.operationalProcess.steps.map((s, i) => (
             <li key={s.title} className="relative rounded-card bg-white p-5 shadow-card md:p-6">
@@ -124,8 +123,8 @@ export function VerticalLanding({
         </ol>
       </Section>
     ),
-    sectors: () => (
-      <Section key="sectors" id="sectors" tone={nextTone()} eyebrow="Industries and sectors" title={c.sectors.title} intro={c.sectors.intro}>
+    sectors: (tone) => (
+      <Section key="sectors" id="sectors" tone={tone} eyebrow="Industries and sectors" title={c.sectors.title} intro={c.sectors.intro}>
         <ul className="flex flex-wrap gap-3">
           {c.sectors.items.map((s) => (
             <li key={s} className="rounded-full bg-white px-4 py-2 text-small font-semibold shadow-card ring-1 ring-ink-100">
@@ -135,8 +134,8 @@ export function VerticalLanding({
         </ul>
       </Section>
     ),
-    connected: () => (
-      <Section key="connected" id="connected" tone={nextTone()} eyebrow="Connected verticals" title={c.connected.title} intro={c.connected.intro}>
+    connected: (tone) => (
+      <Section key="connected" id="connected" tone={tone} eyebrow="Connected verticals" title={c.connected.title} intro={c.connected.intro}>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {c.connected.items.map((item) => (
             <LinkCard
@@ -154,8 +153,8 @@ export function VerticalLanding({
         </p>
       </Section>
     ),
-    platform: () => (
-      <Section key="platform" id="platform" tone={nextTone()} eyebrow="Digital platform" title={c.platform.title}>
+    platform: (tone) => (
+      <Section key="platform" id="platform" tone={tone} eyebrow="Digital platform" title={c.platform.title}>
         <Card>
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="max-w-2xl">
@@ -176,8 +175,8 @@ export function VerticalLanding({
         </Card>
       </Section>
     ),
-    coverage: () => (
-      <Section key="coverage" id="coverage" tone={nextTone()} eyebrow="Coverage and limitations" title={c.coverage.title} intro={c.coverage.summary}>
+    coverage: (tone) => (
+      <Section key="coverage" id="coverage" tone={tone} eyebrow="Coverage and limitations" title={c.coverage.title} intro={c.coverage.summary}>
         <ul className="grid gap-3 md:grid-cols-2">
           {c.coverage.limitations.map((l) => (
             <li key={l} className="rounded-control border-l-4 bg-white p-4 text-small shadow-card md:text-body" style={{ borderColor: accent.base }}>
@@ -192,8 +191,8 @@ export function VerticalLanding({
         </p>
       </Section>
     ),
-    partnership: () => (
-      <Section key="partnership" id="partner" tone={nextTone()} eyebrow="Partnership opportunities" title={c.partnership.title}>
+    partnership: (tone) => (
+      <Section key="partnership" id="partner" tone={tone} eyebrow="Partnership opportunities" title={c.partnership.title}>
         <Card className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl text-body text-ink-700">{c.partnership.body}</p>
           <ButtonLink href={c.partnership.href} variant="primary">
@@ -202,8 +201,8 @@ export function VerticalLanding({
         </Card>
       </Section>
     ),
-    topics: () => (
-      <Section key="topics" id="explore" tone={nextTone()} eyebrow={`Explore ${meta.shortName}`} title="Detailed guides">
+    topics: (tone) => (
+      <Section key="topics" id="explore" tone={tone} eyebrow={`Explore ${meta.shortName}`} title="Detailed guides">
         <nav aria-label={`${meta.shortName} pages`}>
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {c.topics.map((t) => (
@@ -215,8 +214,8 @@ export function VerticalLanding({
         </nav>
       </Section>
     ),
-    faqs: () => (
-      <Section key="faqs" id="faqs" tone={nextTone()} eyebrow="FAQs" title={`${meta.shortName} — frequently asked questions`}>
+    faqs: (tone) => (
+      <Section key="faqs" id="faqs" tone={tone} eyebrow="FAQs" title={`${meta.shortName} — frequently asked questions`}>
         <Accordion items={[...c.faqs, ...extraFaqs]} />
         <p className="mt-6">
           <Link href={`${base}/faq`} className="font-bold text-royal underline underline-offset-4">
@@ -278,7 +277,7 @@ export function VerticalLanding({
         </div>
       </Section>
 
-      {c.sectionOrder.map((k) => sections[k]())}
+      {c.sectionOrder.map((k, i) => sections[k](i % 2 === 0 ? "white" : "default"))}
 
       <ContactPanel
         title={`Contact the ${DEPARTMENTS[meta.department].name} team`}
