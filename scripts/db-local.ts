@@ -10,7 +10,7 @@ import EmbeddedPostgres from "embedded-postgres";
 import fs from "node:fs";
 import path from "node:path";
 
-const port = Number(process.env.LOCAL_PG_PORT ?? 5433);
+const port = Number(process.env.LOCAL_PG_PORT ?? 54329);
 const databaseDir = path.resolve(".data/postgres");
 const dbNames = (process.env.LOCAL_PG_DATABASES ?? "sania_local,sania_test").split(",");
 
@@ -22,6 +22,9 @@ async function main() {
     user: "postgres",
     password: "postgres",
     persistent: true,
+    // Always UTF-8: the OS default locale (e.g. WIN1252 on Windows) cannot store characters
+    // such as "₹" and makes inserts fail. Production databases must also be UTF-8.
+    initdbFlags: ["--encoding=UTF8", "--locale=C"],
     onLog: () => {},
   });
   if (fresh) await pg.initialise();
