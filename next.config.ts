@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { LEGACY_REDIRECTS } from "./config/routes";
 
 const isProd = process.env.NODE_ENV === "production";
+// HSTS and upgrade-insecure-requests only make sense when the site is really served over HTTPS.
+// Tying them to NODE_ENV alone broke a local production run on http://localhost.
+const isHttps = (process.env.SITE_URL ?? "").startsWith("https://");
 
 /**
  * Public pages are statically generated (ISR), so their CSP cannot carry per-request nonces.
@@ -20,7 +23,7 @@ const publicCsp = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-  ...(isProd ? ["upgrade-insecure-requests"] : []),
+  ...(isHttps ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const commonHeaders = [
@@ -28,9 +31,9 @@ const commonHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Geolocation is allowed for this origin only (optional city finder); everything else is off.
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
+  ...(isHttps ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
 ];
 
 const nextConfig: NextConfig = {

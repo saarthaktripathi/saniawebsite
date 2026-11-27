@@ -71,7 +71,7 @@ function createAuth() {
       },
     },
     advanced: {
-      useSecureCookies: env().NODE_ENV === "production",
+      useSecureCookies: siteUrl().startsWith("https://"),
       cookiePrefix: COOKIE_PREFIX,
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", path: "/" },
       ipAddress: { ipAddressHeaders: env().TRUST_PROXY ? ["x-forwarded-for"] : [] },
