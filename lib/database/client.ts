@@ -2,6 +2,7 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/lib/generated/prisma/client";
 import { env } from "@/lib/env";
+import { runtimeConnectionString } from "./connection-string";
 
 declare global {
   var __prisma: PrismaClient | undefined;
@@ -9,7 +10,7 @@ declare global {
 
 function create(): PrismaClient {
   const adapter = new PrismaPg({
-    connectionString: env().DATABASE_URL,
+    connectionString: runtimeConnectionString(env().DATABASE_URL),
     max: env().DATABASE_POOL_MAX,
     statement_timeout: 15_000,
     connectionTimeoutMillis: 5_000,

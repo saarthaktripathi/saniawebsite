@@ -12,8 +12,9 @@ import { PERMISSIONS, ROLES } from "../config/permissions";
 import { DEPARTMENTS, type DepartmentKey } from "../config/departments";
 import { FORMS } from "../config/forms";
 import { PLATFORM_ORDER, platformsMeta } from "../config/platforms";
+import { runtimeConnectionString } from "../lib/database/connection-string";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: runtimeConnectionString(process.env.DATABASE_URL!) }) });
 
 /** Workbook "City & Office Registry": both cities remain NOT VERIFIED and unpublished. */
 const CITY_REGISTRY = [

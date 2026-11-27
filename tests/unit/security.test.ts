@@ -7,6 +7,7 @@ import { csvCell } from "@/app/api/v1/admin/enquiries/export/route";
 import { redactForAi } from "@/lib/ai/service";
 import { backoffMs } from "@/lib/notifications/worker";
 import { renderEmail } from "@/lib/notifications/templates";
+import { runtimeConnectionString } from "@/lib/database/connection-string";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
@@ -70,5 +71,16 @@ describe("misc", () => {
     expect(e.text).toContain("SJB-TS-2026-ABCDEF");
     expect(e.text).not.toContain("SECRET");
     expect(e.text).toMatch(/never ask you to pay/);
+  });
+});
+
+describe("database connection strings", () => {
+  it("upgrades Neon-style sslmode=require to explicit verify-full and drops channel_binding", () => {
+    expect(runtimeConnectionString("postgresql://u:p@ep-x.ap-southeast-1.aws.neon.tech/sania?sslmode=require&channel_binding=require")).toBe(
+      "postgresql://u:p@ep-x.ap-southeast-1.aws.neon.tech/sania?sslmode=verify-full",
+    );
+  });
+  it("leaves local URLs untouched", () => {
+    expect(runtimeConnectionString("postgresql://postgres:postgres@127.0.0.1:54329/sania_local")).toBe("postgresql://postgres:postgres@127.0.0.1:54329/sania_local");
   });
 });
