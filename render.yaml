@@ -1,18 +1,10 @@
-# Render Blueprint — PREVIEW / staging deployment of the Sania Job Bowl website.
+# Render Blueprint — Sania Job Bowl website on Render, database on Neon (PostgreSQL).
 # Render dashboard: New + > Blueprint > select this repository.
-# Render creates the database, generates the secrets marked generateValue, and prompts for
-# the values marked `sync: false`. See docs/deployment.md "Deploying to Render".
+# Render generates the secrets marked generateValue and prompts for the values marked
+# `sync: false`. Full walkthrough: docs/deployment.md "Deploying to Render + Neon".
 #
-# The free plans are for a trial only (the web service sleeps when idle; free Postgres expires
-# after 30 days and has no backups). Use paid plans for production.
-
-databases:
-  - name: sania-db
-    plan: free
-    region: singapore
-    databaseName: sania
-    user: sania
-    postgresMajorVersion: "16"
+# Free plans are for preview/staging: the web service sleeps when idle. Use paid plans for
+# production.
 
 services:
   - type: web
@@ -24,15 +16,16 @@ services:
     # Applies pending migrations (non-destructive), refreshes reference data, creates the first
     # Super Admin only if ADMIN_* are set and none exists, then serves.
     startCommand: npm run start:prod
-    healthCheckPath: /api/health
+    # Liveness only — does not touch the database, so health probes let Neon suspend when idle.
+    healthCheckPath: /api/live
     autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Neon "Direct connection" string (NOT the -pooler host), ending in ?sslmode=require
+      # e.g. postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/sania?sslmode=require
       - key: DATABASE_URL
-        fromDatabase:
-          name: sania-db
-          property: connectionString
+        sync: false
       - key: DATABASE_POOL_MAX
         value: "5"
       # The service's public URL with no trailing slash, e.g. https://sania-job-bowl.onrender.com

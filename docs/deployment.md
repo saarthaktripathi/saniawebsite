@@ -17,20 +17,29 @@ Never share databases, secrets or email senders between environments.
 - A scheduler for the outbox (every minute) and retention (daily).
 - Uptime monitor on `/api/health`; error monitoring and log aggregation (logs are JSON on stdout/stderr).
 
-## Deploying to Render (preview / staging)
+## Deploying to Render + Neon (preview / staging)
 
-`render.yaml` is a Render Blueprint that creates a UTF-8 PostgreSQL 16 database and the web service in Singapore.
+Website on **Render** (`render.yaml` Blueprint), PostgreSQL on **Neon**. Pick the same region for both (Render `singapore` = Neon `AWS Asia Pacific (Singapore)`).
 
-1. Render dashboard → **New +** → **Blueprint** → connect GitHub and select this repository.
-2. Fill in the prompted values:
-   - `SITE_URL`: `https://sania-job-bowl.onrender.com` (or the URL Render shows if that name is taken, no trailing slash). If you are unsure, enter it after the first deploy and redeploy. Forms reject posts from any other origin.
-   - `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` (12+ characters): the first Super Admin.
-3. **Apply**. Render builds (`npm ci && npm run build`), then starts with `npm run start:prod`, which applies migrations, seeds reference data and creates the first Super Admin.
-4. Open `https://<service>.onrender.com/api/health`; expect `{"status":"ok","db":"ok"}`.
-5. Sign in at `/admin`, enrol MFA, then delete `ADMIN_PASSWORD` from the service's environment (it is never used again).
-6. Pushes to `main` redeploy automatically. CI should be green before pushing.
+### 1. Neon database
+1. https://console.neon.tech → **New project** → name `sania`, Postgres 16 or newer, region **AWS Asia Pacific (Singapore)**.
+2. Create a database named `sania` (or use the default `neondb`). Neon databases are UTF-8, which this app requires.
+3. **Connect** → choose the **direct** connection (turn *Connection pooling* **off**; the host must not contain `-pooler`). Copy the string and make sure it ends with `?sslmode=require` (removing `&channel_binding=require` is fine):
+   `postgresql://<user>:<password>@ep-xxxx.ap-southeast-1.aws.neon.tech/sania?sslmode=require`
+   The direct connection is required for migrations; at runtime the app connects with full TLS certificate verification.
 
-Free-plan limits: the web service sleeps after inactivity (first request takes about a minute), the free database expires after 30 days and has no backups, and Render cron jobs are not free, so queued notifications are not delivered (`EMAIL_PROVIDER=none` anyway). For production use paid plans, a custom domain, daily backups, and a cron job calling `POST /api/v1/internal/outbox` every minute with `Authorization: Bearer $OUTBOX_WORKER_SECRET`.
+### 2. Render web service
+1. https://dashboard.render.com → **New +** → **Blueprint** → select this repository (branch `main`).
+2. Enter the prompted values: `DATABASE_URL` (the Neon string), `SITE_URL` (`https://sania-job-bowl.onrender.com`, no trailing slash), `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` (12+ characters, must not contain the email name).
+3. **Apply.** Build: `npm ci && npm run build` (does not touch the database). Start: `npm run start:prod` → migrations on Neon, reference data, first Super Admin, `next start`.
+
+### 3. Verify and secure
+1. `https://<service>.onrender.com/api/health` → `{"status":"ok","db":"ok"}` (proves Render ↔ Neon connectivity and UTF-8).
+2. If Render assigned a different URL than `SITE_URL`, update `SITE_URL` and redeploy — forms reject other origins.
+3. Submit a test enquiry, then sign in at `/admin`, enrol MFA, and confirm the enquiry appears in **Enquiries**.
+4. Delete `ADMIN_PASSWORD` from the service environment.
+
+Render's health check uses `/api/live`, which does not query the database, so Neon can suspend when the site is idle. Free-plan limits: the Render web service sleeps after ~15 minutes idle (first request ~1 minute) and Neon resumes a suspended database in about a second; Neon's free plan has a monthly compute allowance and short point-in-time restore history. Render cron jobs are not free, so queued notifications are not delivered (`EMAIL_PROVIDER=none` anyway). For production use paid plans, a custom domain, longer Neon restore history, and a cron job calling `POST /api/v1/internal/outbox` every minute with `Authorization: Bearer $OUTBOX_WORKER_SECRET`.
 
 ## Environment variables
 See `.env.example` — every variable is documented there. Secrets (`BETTER_AUTH_SECRET`, `HASH_PEPPER`, `OUTBOX_WORKER_SECRET`, `SMTP_URL`, `WEBHOOK_SECRET_EMAIL`, `ANTHROPIC_API_KEY`) belong in the platform's secret manager. `lib/env.ts` validates variables at first use and refuses example secrets in production.

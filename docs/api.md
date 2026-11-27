@@ -42,6 +42,10 @@ Session + `enquiry.export` permission. Scoped to the caller's authorized queues;
 
 Headers `x-sania-signature: t=<unix>,v1=<hex HMAC-SHA256(secret, "t.body")>` and `x-sania-event-id`. Rejects bad signatures (401), timestamps older than 5 minutes (401) and replays (409). Adapters map a provider's native signing scheme to this contract.
 
+## GET /api/live
+
+Liveness only (`200 {status:"ok"}`), never touches the database — used by the hosting health check so a serverless database can suspend.
+
 ## GET /api/health
 
 `200 {status:"ok"}` when the database is reachable and UTF-8; `503` otherwise.
