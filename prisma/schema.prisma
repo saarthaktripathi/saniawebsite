@@ -1,0 +1,1061 @@
+// Sania Job Bowl corporate website, enquiry CRM and administration — data model.
+// Design notes and entity mapping: docs/database.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Authentication (better-auth core + two-factor plugin tables) and RBAC
+// ---------------------------------------------------------------------------
+
+model User {
+  id               String    @id
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  image            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  twoFactorEnabled Boolean?  @default(false)
+  /// Disabled users cannot sign in; their sessions are revoked when disabled.
+  isActive         Boolean   @default(true)
+  lastLoginAt      DateTime?
+
+  sessions    Session[]
+  accounts    Account[]
+  twoFactors  TwoFactor[]
+  roles       UserRole[]   @relation("UserRoles")
+  rolesGranted UserRole[]  @relation("RoleGrantedBy")
+  memberships OrganizationMembership[]
+  departmentMemberships DepartmentMember[]
+  primaryOwnerOf Department[] @relation("DeptPrimaryOwner")
+  backupOwnerOf  Department[] @relation("DeptBackupOwner")
+  assignedEnquiries Enquiry[] @relation("EnquiryAssignee")
+  notes       EnquiryNote[]
+  activities  EnquiryActivity[]
+  auditEvents AuditLog[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+
+  @@index([secret])
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+/// Shared rate-limit counters (better-auth and public API limits) so limits hold across instances.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+/// System roles. Role → permission grants are defined in code (config/permissions.ts) so that
+/// they are reviewable and cannot be escalated through the UI; this table anchors assignments.
+model Role {
+  key         String     @id
+  name        String
+  description String
+  createdAt   DateTime   @default(now())
+  users       UserRole[]
+
+  @@map("role")
+}
+
+/// Catalogue of permission keys (seeded from config/permissions.ts) for display and audit.
+model Permission {
+  key         String @id
+  description String
+
+  @@map("permission")
+}
+
+model UserRole {
+  userId      String
+  user        User     @relation("UserRoles", fields: [userId], references: [id], onDelete: Cascade)
+  roleKey     String
+  role        Role     @relation(fields: [roleKey], references: [key])
+  grantedById String?
+  grantedBy   User?    @relation("RoleGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@id([userId, roleKey])
+  @@index([roleKey])
+  @@map("user_role")
+}
+
+// ---------------------------------------------------------------------------
+// Organizations (CRM accounts and, in Phase C, tenants) and contacts
+// ---------------------------------------------------------------------------
+
+enum OrganizationType {
+  EMPLOYER
+  EDUCATIONAL_INSTITUTION
+  TRAINING_PROVIDER
+  RECRUITMENT_AGENCY
+  TECHNOLOGY_PROVIDER
+  INTERNATIONAL_ORGANIZATION
+  FRANCHISE_APPLICANT
+  OTHER
+}
+
+model Organization {
+  id             String           @id @default(uuid()) @db.Uuid
+  name           String
+  /// Lower-cased, punctuation-stripped name for duplicate review (V3-063).
+  normalizedName String
+  type           OrganizationType @default(OTHER)
+  country        String?
+  website        String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  contacts     Contact[]
+  enquiries    Enquiry[]
+  memberships  OrganizationMembership[]
+  partnerships Partnership[]
+  opportunities Opportunity[]
+
+  @@index([normalizedName])
+  @@index([type])
+  @@map("organization")
+}
+
+enum MembershipRole {
+  ORG_ADMIN
+  ORG_MEMBER
+  /// Payroll data access is never implied by other organization roles.
+  ORG_PAYROLL_VIEWER
+}
+
+/// Phase C tenant membership: an external user's access is limited to organizations listed here.
+model OrganizationMembership {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           MembershipRole
+  createdAt      DateTime       @default(now())
+
+  @@unique([organizationId, userId, role])
+  @@index([userId])
+  @@map("organization_membership")
+}
+
+/// A person who contacted Sania (enquirer, applicant, partner representative).
+model Contact {
+  id             String        @id @default(uuid()) @db.Uuid
+  fullName       String
+  /// Lower-cased.
+  email          String
+  /// Normalised to E.164 where possible.
+  phone          String?
+  organizationId String?       @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  /// Set when personal data has been erased under a privacy request.
+  erasedAt       DateTime?
+
+  enquiries Enquiry[]
+  consents  ConsentRecord[]
+  privacyRequests PrivacyRequest[]
+
+  @@index([email])
+  @@map("contact")
+}
+
+// ---------------------------------------------------------------------------
+// Departments (CRM queues)
+// ---------------------------------------------------------------------------
+
+model Department {
+  key            String    @id
+  name           String
+  /// Restricted queues (payroll, privacy) require an explicit permission to view.
+  restricted     Boolean   @default(false)
+  active         Boolean   @default(true)
+  primaryOwnerId String?
+  primaryOwner   User?     @relation("DeptPrimaryOwner", fields: [primaryOwnerId], references: [id], onDelete: SetNull)
+  backupOwnerId  String?
+  backupOwner    User?     @relation("DeptBackupOwner", fields: [backupOwnerId], references: [id], onDelete: SetNull)
+  /// Business-hours first-response target in hours (SLA reminders).
+  slaHours       Int?
+  updatedAt      DateTime  @updatedAt
+
+  members   DepartmentMember[]
+  enquiries Enquiry[]
+  categories EnquiryCategory[]
+
+  @@map("department")
+}
+
+model DepartmentMember {
+  departmentKey String
+  department    Department @relation(fields: [departmentKey], references: [key], onDelete: Cascade)
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime   @default(now())
+
+  @@id([departmentKey, userId])
+  @@index([userId])
+  @@map("department_member")
+}
+
+// ---------------------------------------------------------------------------
+// Enquiries (CRM)
+// ---------------------------------------------------------------------------
+
+enum EnquiryKind {
+  SERVICE
+  PARTNER
+  GENERAL
+}
+
+/// One row per public form (FORM-01 … FORM-14).
+model EnquiryCategory {
+  key           String      @id
+  formId        String      @unique
+  name          String
+  kind          EnquiryKind
+  departmentKey String
+  department    Department  @relation(fields: [departmentKey], references: [key])
+  active        Boolean     @default(true)
+
+  enquiries Enquiry[]
+
+  @@map("enquiry_category")
+}
+
+enum EnquiryStatus {
+  NEW
+  ASSIGNED
+  IN_REVIEW
+  CONTACTED
+  QUALIFIED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum EnquiryPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum RoutingState {
+  /// Queue has an active owner.
+  ROUTED
+  /// Queue missing or unowned: surfaced in the monitored fallback queue (V3-065).
+  FALLBACK
+}
+
+model Enquiry {
+  id              String          @id @default(uuid()) @db.Uuid
+  /// Public reference, generated inside the same transaction that persists the row.
+  reference       String          @unique
+  categoryKey     String
+  category        EnquiryCategory @relation(fields: [categoryKey], references: [key])
+  status          EnquiryStatus   @default(NEW)
+  priority        EnquiryPriority @default(NORMAL)
+  departmentKey   String
+  department      Department      @relation(fields: [departmentKey], references: [key])
+  routingState    RoutingState    @default(ROUTED)
+  /// Copied from the department at creation; restricted rows need explicit permission.
+  restricted      Boolean         @default(false)
+  assigneeId      String?
+  assignee        User?           @relation("EnquiryAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  contactId       String          @db.Uuid
+  contact         Contact         @relation(fields: [contactId], references: [id])
+  organizationId  String?         @db.Uuid
+  organization    Organization?   @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  verticalKey     String?
+  city            String?
+  /// Category-specific fields, validated against config/forms.ts before storage.
+  details         Json
+  /// Page path the form was submitted from.
+  sourcePath      String
+  /// Allow-listed UTM parameters only.
+  utm             Json?
+  /// SHA-256 over email + category + normalised details for duplicate review.
+  contentHash     String
+  possibleDuplicateOfId String?   @db.Uuid
+  possibleDuplicateOf   Enquiry?  @relation("EnquiryDuplicates", fields: [possibleDuplicateOfId], references: [id], onDelete: SetNull)
+  duplicates      Enquiry[]       @relation("EnquiryDuplicates")
+  referredFromId  String?         @db.Uuid
+  referredFrom    Enquiry?        @relation("EnquiryReferrals", fields: [referredFromId], references: [id], onDelete: SetNull)
+  referrals       Enquiry[]       @relation("EnquiryReferrals")
+  followUpAt      DateTime?
+  firstResponseDueAt DateTime?
+  submittedAt     DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  closedAt        DateTime?
+
+  notes        EnquiryNote[]
+  activities   EnquiryActivity[]
+  assignments  EnquiryAssignment[]
+  consents     ConsentRecord[]
+  application  PartnershipApplication?
+  opportunity  Opportunity?
+  tasks        Task[]
+  outbox       OutboxMessage[]
+  aiRecommendations AiRecommendation[]
+
+  @@index([status, departmentKey])
+  @@index([departmentKey, submittedAt])
+  @@index([routingState])
+  @@index([assigneeId])
+  @@index([categoryKey, submittedAt])
+  @@index([contentHash])
+  @@index([city])
+  @@index([submittedAt])
+  @@map("enquiry")
+}
+
+enum HandoffState {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+/// Queue/owner transfers with receiving-team acceptance (V3-067).
+model EnquiryAssignment {
+  id             String       @id @default(uuid()) @db.Uuid
+  enquiryId      String       @db.Uuid
+  enquiry        Enquiry      @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  fromDepartment String?
+  toDepartment   String
+  assigneeId     String?
+  assignedById   String?
+  reason         String?
+  state          HandoffState @default(PENDING)
+  respondedById  String?
+  respondedAt    DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([enquiryId])
+  @@index([toDepartment, state])
+  @@map("enquiry_assignment")
+}
+
+model EnquiryNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  enquiryId String   @db.Uuid
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([enquiryId, createdAt])
+  @@map("enquiry_note")
+}
+
+model EnquiryActivity {
+  id        String   @id @default(uuid()) @db.Uuid
+  enquiryId String   @db.Uuid
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  type      String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([enquiryId, createdAt])
+  @@map("enquiry_activity")
+}
+
+enum OpportunityStage {
+  QUALIFICATION
+  PROPOSAL
+  CONTRACT_REVIEW
+  APPROVED
+  ENGAGED
+  LOST
+}
+
+model Opportunity {
+  id             String           @id @default(uuid()) @db.Uuid
+  enquiryId      String           @unique @db.Uuid
+  enquiry        Enquiry          @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  organizationId String?          @db.Uuid
+  organization   Organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  verticalKey    String?
+  stage          OpportunityStage @default(QUALIFICATION)
+  ownerId        String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([stage])
+  @@map("opportunity")
+}
+
+model Task {
+  id          String    @id @default(uuid()) @db.Uuid
+  enquiryId   String?   @db.Uuid
+  enquiry     Enquiry?  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  title       String
+  dueAt       DateTime?
+  assigneeId  String?
+  completedAt DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  @@index([assigneeId, completedAt])
+  @@map("task")
+}
+
+// ---------------------------------------------------------------------------
+// Partnerships
+// ---------------------------------------------------------------------------
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  DUE_DILIGENCE
+  AGREEMENT_PENDING
+  APPROVED
+  DECLINED
+  WITHDRAWN
+}
+
+/// Partner and franchise applications (incl. Job Mitra). Created only from a public enquiry;
+/// APPROVED is reachable solely through an authorized human decision (never automatic).
+model PartnershipApplication {
+  id           String            @id @default(uuid()) @db.Uuid
+  enquiryId    String            @unique @db.Uuid
+  enquiry      Enquiry           @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  partnerKey   String
+  status       ApplicationStatus @default(SUBMITTED)
+  reviewerId   String?
+  decisionById String?
+  decisionAt   DateTime?
+  decisionNote String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([partnerKey, status])
+  @@map("partnership_application")
+}
+
+enum PartnershipStatus {
+  ACTIVE
+  SUSPENDED
+  ENDED
+}
+
+/// An approved, agreement-backed partnership.
+model Partnership {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  partnerKey     String
+  status         PartnershipStatus @default(ACTIVE)
+  agreementRef   String?
+  startedAt      DateTime?
+  endedAt        DateTime?
+  createdAt      DateTime          @default(now())
+
+  hubs Office[]
+
+  @@index([partnerKey, status])
+  @@map("partnership")
+}
+
+// ---------------------------------------------------------------------------
+// Consent, privacy and grievance
+// ---------------------------------------------------------------------------
+
+enum ConsentPurpose {
+  /// Processing needed to respond to the submitted enquiry (notice acknowledgement).
+  ENQUIRY_RESPONSE
+  /// Optional; independently recorded; unchecked by default (LG-07).
+  MARKETING
+}
+
+/// Append-only consent ledger. The latest row per contact+purpose is authoritative.
+model ConsentRecord {
+  id            String         @id @default(uuid()) @db.Uuid
+  contactId     String         @db.Uuid
+  contact       Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  enquiryId     String?        @db.Uuid
+  enquiry       Enquiry?       @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  purpose       ConsentPurpose
+  granted       Boolean
+  noticeKey     String
+  noticeVersion String
+  /// Where the choice was captured, e.g. "form:/enquiry/talent-solutions", "privacy-choices".
+  source        String
+  capturedAt    DateTime       @default(now())
+
+  @@index([contactId, purpose, capturedAt])
+  @@map("consent_record")
+}
+
+enum PrivacyRequestType {
+  ACCESS
+  CORRECTION
+  ERASURE
+  CONSENT_WITHDRAWAL
+  NOMINATION
+  GRIEVANCE
+  OTHER
+}
+
+enum PrivacyRequestStatus {
+  RECEIVED
+  IDENTITY_VERIFICATION
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+model PrivacyRequest {
+  id             String               @id @default(uuid()) @db.Uuid
+  reference      String               @unique
+  type           PrivacyRequestType
+  status         PrivacyRequestStatus @default(RECEIVED)
+  fullName       String
+  email          String
+  phone          String?
+  details        String
+  contactId      String?              @db.Uuid
+  contact        Contact?             @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  assigneeId     String?
+  verifiedAt     DateTime?
+  verificationNote String?
+  resolutionNote String?
+  dueAt          DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  closedAt       DateTime?
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("privacy_request")
+}
+
+// ---------------------------------------------------------------------------
+// Registries: locations, offices/hubs, platforms, contacts, social
+// ---------------------------------------------------------------------------
+
+enum VerificationStatus {
+  NOT_VERIFIED
+  VERIFIED
+  SUSPENDED
+}
+
+enum CoverageType {
+  /// Sania delivers services in this city (verified per vertical below).
+  SERVICE_AREA
+  /// Services available through an authorized partner hub only.
+  PARTNER_HUB_AREA
+  /// Registered for future expansion; no service claim.
+  NO_CLAIM
+}
+
+/// City & Office Registry (workbook). A city is public only when VERIFIED and published;
+/// it is indexable only with approved, unique local content (V3-038, QA-011).
+model ServiceLocation {
+  id            String             @id @default(uuid()) @db.Uuid
+  slug          String             @unique
+  city          String
+  state         String
+  /// City centroid (public geographic fact) used only for on-device nearest-city matching.
+  latitude      Float?
+  longitude     Float?
+  coverageType  CoverageType       @default(NO_CLAIM)
+  verification  VerificationStatus @default(NOT_VERIFIED)
+  published     Boolean            @default(false)
+  indexable     Boolean            @default(false)
+  localContent  String?
+  ownerRole     String?
+  evidenceUrl   String?
+  notes         String?
+  verifiedById  String?
+  verifiedAt    DateTime?
+  effectiveFrom DateTime?
+  effectiveTo   DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  verticals ServiceLocationVertical[]
+  offices   Office[]
+
+  @@index([city])
+  @@index([verification, published])
+  @@map("service_location")
+}
+
+enum VerticalAvailability {
+  AVAILABLE
+  LIMITED
+  UNAVAILABLE
+}
+
+model ServiceLocationVertical {
+  locationId    String               @db.Uuid
+  location      ServiceLocation      @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  verticalKey   String
+  availability  VerticalAvailability @default(UNAVAILABLE)
+  verified      Boolean              @default(false)
+  verifiedById  String?
+  verifiedAt    DateTime?
+  localContent  String?
+  ownerUserId   String?
+  backupUserId  String?
+  updatedAt     DateTime             @updatedAt
+
+  @@id([locationId, verticalKey])
+  @@map("service_location_vertical")
+}
+
+enum OfficeKind {
+  REGISTERED_OFFICE
+  CORPORATE_OFFICE
+  BRANCH_OFFICE
+  /// Independently operated Job Mitra hub — never presented as a corporate office.
+  JOB_MITRA_HUB
+}
+
+model Office {
+  id            String             @id @default(uuid()) @db.Uuid
+  slug          String             @unique
+  kind          OfficeKind
+  name          String
+  locationId    String             @db.Uuid
+  location      ServiceLocation    @relation(fields: [locationId], references: [id])
+  partnershipId String?            @db.Uuid
+  partnership   Partnership?       @relation(fields: [partnershipId], references: [id], onDelete: SetNull)
+  operatorName  String?
+  addressLines  String[]
+  postalCode    String?
+  hours         String?
+  phone         String?
+  email         String?
+  services      String[]
+  verification  VerificationStatus @default(NOT_VERIFIED)
+  published     Boolean            @default(false)
+  evidenceUrl   String?
+  verifiedById  String?
+  verifiedAt    DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([kind, verification, published])
+  @@map("office")
+}
+
+enum PlatformStatus {
+  IN_DEVELOPMENT
+  PLANNED
+  PILOT
+  LIVE
+  SUSPENDED
+}
+
+model PlatformRegistry {
+  key            String         @id
+  name           String
+  audience       String
+  description    String
+  status         PlatformStatus
+  verifiedUrl    String?
+  urlVerified    Boolean        @default(false)
+  urlVerifiedById String?
+  urlVerifiedAt  DateTime?
+  releaseNote    String?
+  updatedById    String?
+  updatedAt      DateTime       @updatedAt
+
+  @@map("platform_registry")
+}
+
+enum ContactChannel {
+  PHONE
+  EMAIL
+  WHATSAPP
+  CALLBACK
+}
+
+/// Department contact directory. Only verified AND published entries render publicly.
+model ContactDirectoryEntry {
+  id            String         @id @default(uuid()) @db.Uuid
+  departmentKey String?
+  verticalKey   String?
+  label         String
+  channel       ContactChannel
+  value         String
+  hours         String?
+  coverage      String?
+  verified      Boolean        @default(false)
+  published     Boolean        @default(false)
+  ownerUserId   String?
+  backupUserId  String?
+  verifiedById  String?
+  verifiedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([verified, published])
+  @@map("contact_directory")
+}
+
+enum SocialPlatform {
+  LINKEDIN
+  INSTAGRAM
+  FACEBOOK
+  YOUTUBE
+  X
+  OTHER
+}
+
+model SocialAccount {
+  id           String         @id @default(uuid()) @db.Uuid
+  platform     SocialPlatform
+  /// "corporate" or a vertical key.
+  scope        String
+  url          String
+  label        String
+  verified     Boolean        @default(false)
+  published    Boolean        @default(false)
+  ownerRole    String?
+  verifiedById String?
+  verifiedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([scope, verified, published])
+  @@map("social_account")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications: transactional outbox + delivery log
+// ---------------------------------------------------------------------------
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  DEAD
+  SKIPPED
+}
+
+model OutboxMessage {
+  id             String       @id @default(uuid()) @db.Uuid
+  /// e.g. enquiry.acknowledgement, enquiry.internal_alert, crm.fallback_alert
+  type           String
+  /// Unique per logical action so retries never send twice (DEV-040, V3-073).
+  idempotencyKey String       @unique
+  payload        Json
+  status         OutboxStatus @default(PENDING)
+  attempts       Int          @default(0)
+  maxAttempts    Int          @default(6)
+  nextAttemptAt  DateTime     @default(now())
+  lockedUntil    DateTime?
+  lastError      String?
+  enquiryId      String?      @db.Uuid
+  enquiry        Enquiry?     @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  sentAt         DateTime?
+
+  logs NotificationLog[]
+
+  @@index([status, nextAttemptAt])
+  @@map("outbox_message")
+}
+
+model NotificationLog {
+  id                String        @id @default(uuid()) @db.Uuid
+  outboxId          String        @db.Uuid
+  outbox            OutboxMessage @relation(fields: [outboxId], references: [id], onDelete: Cascade)
+  channel           String
+  provider          String
+  /// SHA-256 of the recipient; raw addresses are not logged.
+  recipientHash     String?
+  outcome           String
+  providerMessageId String?
+  error             String?
+  createdAt         DateTime      @default(now())
+
+  @@index([outboxId])
+  @@index([createdAt])
+  @@map("notification_log")
+}
+
+// ---------------------------------------------------------------------------
+// Webhooks, idempotency, audit, settings
+// ---------------------------------------------------------------------------
+
+model WebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  provider    String
+  eventId     String
+  payloadHash String
+  status      String
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+  @@index([receivedAt])
+  @@map("webhook_event")
+}
+
+/// Idempotency for public POST endpoints: the same key + same body replays the stored result.
+model IdempotencyRecord {
+  key          String   @id
+  scope        String
+  requestHash  String
+  responseCode Int
+  responseBody Json
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+
+  @@index([expiresAt])
+  @@map("idempotency_record")
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+  DENIED
+}
+
+/// Append-only audit trail (authentication, authorization failures, admin changes,
+/// sensitive reads). Never stores passwords, tokens or form contents.
+model AuditLog {
+  id         BigInt       @id @default(autoincrement())
+  createdAt  DateTime     @default(now())
+  actorId    String?
+  actor      User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorRoles String[]
+  action     String
+  targetType String?
+  targetId   String?
+  outcome    AuditOutcome @default(SUCCESS)
+  requestId  String?
+  ipHash     String?
+  metadata   Json?
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_log")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_setting")
+}
+
+// ---------------------------------------------------------------------------
+// CMS: page overrides, FAQs, insights, files
+// ---------------------------------------------------------------------------
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Editable overrides for a registered route (heading, lead, SEO). Code content is the
+/// fallback; a published override replaces only the fields it sets.
+model ContentPage {
+  id               String        @id @default(uuid()) @db.Uuid
+  path             String        @unique
+  draft            Json?
+  draftStatus      ContentStatus @default(DRAFT)
+  draftUpdatedById String?
+  submittedById    String?
+  published        Json?
+  publishedVersion Int           @default(0)
+  publishedAt      DateTime?
+  publishedById    String?
+  updatedAt        DateTime      @updatedAt
+
+  revisions ContentRevision[]
+
+  @@map("content_page")
+}
+
+model ContentRevision {
+  id            String      @id @default(uuid()) @db.Uuid
+  contentPageId String      @db.Uuid
+  contentPage   ContentPage @relation(fields: [contentPageId], references: [id], onDelete: Cascade)
+  version       Int
+  snapshot      Json
+  action        String
+  actorId       String?
+  createdAt     DateTime    @default(now())
+
+  @@index([contentPageId, createdAt])
+  @@map("content_revision")
+}
+
+model Faq {
+  id            String        @id @default(uuid()) @db.Uuid
+  /// "general", a vertical key, "partner:<key>" or "platform:<key>".
+  scope         String
+  question      String
+  answer        String
+  sortOrder     Int           @default(0)
+  status        ContentStatus @default(DRAFT)
+  createdById   String?
+  submittedById String?
+  approvedById  String?
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([scope, status, sortOrder])
+  @@map("faq")
+}
+
+model BlogPost {
+  id            String        @id @default(uuid()) @db.Uuid
+  slug          String        @unique
+  title         String
+  excerpt       String
+  /// Plain text; paragraphs separated by blank lines. Rendered as text, never as HTML.
+  body          String
+  authorName    String
+  sources       Json?
+  status        ContentStatus @default(DRAFT)
+  createdById   String?
+  submittedById String?
+  approvedById  String?
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+  @@map("blog_post")
+}
+
+enum ScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  ERROR
+}
+
+model FileMetadata {
+  id           String     @id @default(uuid()) @db.Uuid
+  /// Randomised storage key; user-supplied names are never used on disk.
+  storageKey   String     @unique
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  purpose      String
+  scanStatus   ScanStatus @default(PENDING)
+  quarantined  Boolean    @default(true)
+  uploadedById String?
+  createdAt    DateTime   @default(now())
+
+  @@index([sha256])
+  @@map("file_metadata")
+}
+
+// ---------------------------------------------------------------------------
+// AI recommendations (human-reviewed; never auto-applied)
+// ---------------------------------------------------------------------------
+
+enum RecommendationStatus {
+  PROPOSED
+  ACCEPTED
+  REJECTED
+}
+
+model AiRecommendation {
+  id           String               @id @default(uuid()) @db.Uuid
+  enquiryId    String               @db.Uuid
+  enquiry      Enquiry              @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  kind         String
+  provider     String
+  model        String?
+  output       Json
+  status       RecommendationStatus @default(PROPOSED)
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime             @default(now())
+
+  @@index([enquiryId])
+  @@map("ai_recommendation")
+}
