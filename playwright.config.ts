@@ -15,7 +15,9 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
+  // Tests run against the PRODUCTION server (run `npm run build` first). The dev server renders
+  // every page per request and hid a production-only bug (prerendered admin pages vs nonce CSP).
   webServer: process.env.BASE_URL
     ? undefined
-    : { command: "npm run dev", url: `${baseURL}/api/health`, reuseExistingServer: true, timeout: 180_000 },
+    : { command: "npm run start", url: `${baseURL}/api/health`, reuseExistingServer: true, timeout: 180_000 },
 });
