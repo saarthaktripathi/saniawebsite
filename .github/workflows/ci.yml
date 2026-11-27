@@ -54,11 +54,11 @@ jobs:
         env:
           ADMIN_EMAIL: e2e-admin@example.test
           ADMIN_NAME: E2E Admin
-          ADMIN_PASSWORD: ci-only-e2e-admin-passphrase
+          ADMIN_PASSWORD: ci-only-throwaway-passphrase-2026
       - run: npm run test:e2e
         env:
           E2E_ADMIN_EMAIL: e2e-admin@example.test
-          E2E_ADMIN_PASSWORD: ci-only-e2e-admin-passphrase
+          E2E_ADMIN_PASSWORD: ci-only-throwaway-passphrase-2026
           # Local CI admin has no MFA enrolled; the console redirects to /admin/security until it is.
           MFA_REQUIRED: "false"
       - uses: actions/upload-artifact@v4
