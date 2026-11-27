@@ -24,7 +24,7 @@ export const privacyRequestSchema = z.object({
     .transform((v) => cleanText(v, true))
     .pipe(z.string().min(10, "Please describe your request (at least 10 characters).").max(3000)),
   declaration: z.literal(true, { error: "Please confirm the request relates to your own personal data or that you are authorized." }),
-  website_confirm: z.string().max(0).optional(),
+  website_confirm: z.string().max(500).optional(),
 });
 
 export type PrivacyRequestInput = z.output<typeof privacyRequestSchema>;
@@ -32,5 +32,5 @@ export type PrivacyRequestInput = z.output<typeof privacyRequestSchema>;
 export const preferencesSchema = z.object({
   email: emailSchema,
   action: z.literal("withdraw_marketing"),
-  website_confirm: z.string().max(0).optional(),
+  website_confirm: z.string().max(500).optional(),
 });

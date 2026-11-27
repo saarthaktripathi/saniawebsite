@@ -88,7 +88,7 @@ export function enquirySchema(form: FormDef) {
   const orgField =
     form.organization === "required"
       ? z
-          .string()
+          .string({ error: `${form.organizationLabel ?? "Organization"} is required.` })
           .transform((v) => cleanText(v))
           .pipe(z.string().min(2, `${form.organizationLabel ?? "Organization"} is required.`).max(160))
       : form.organization === "optional"
@@ -119,8 +119,8 @@ export function enquirySchema(form: FormDef) {
       })
       .strict()
       .optional(),
-    /** Honeypot: must stay empty (bots fill every field). */
-    website_confirm: z.string().max(0).optional(),
+    /** Honeypot: must stay empty (bots fill every field). Checked by the API, never reported as a field error. */
+    website_confirm: z.string().max(500).optional(),
   });
 }
 
