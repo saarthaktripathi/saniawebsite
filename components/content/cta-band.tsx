@@ -23,7 +23,7 @@ export function CtaBand({
           </h2>
           {body && <p className="mt-4 max-w-3xl text-body text-white/90 md:text-lead">{body}</p>}
           {children}
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3 max-sm:*:w-full">
             <ButtonLink href={primary.href} variant="inverse" size="lg">
               {primary.label}
             </ButtonLink>

@@ -160,7 +160,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-labelledby="enquiry-form-title" className="rounded-card bg-white p-6 shadow-card md:p-10">
+    <form noValidate onSubmit={onSubmit} aria-labelledby="enquiry-form-title" className="rounded-card bg-white p-5 shadow-card sm:p-6 md:p-10">
       <h2 id="enquiry-form-title" className="text-h3 font-extrabold">
         {form.title}
       </h2>

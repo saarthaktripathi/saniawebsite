@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import type { TopicContent, VerticalContent } from "@/content/types";
 import { verticalAccents } from "@/config/brand";
 import { verticals } from "@/config/verticals";
@@ -15,6 +16,30 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
   const meta = verticals[c.key];
   const base = `/verticals/${c.key}`;
   const accent = verticalAccents[c.key];
+  const pageList = (
+    <ul>
+      <li>
+        <Link href={base} className="block rounded-control px-3 py-2.5 text-small font-semibold hover:bg-athens">
+          Overview
+        </Link>
+      </li>
+      {c.topics.map((t) => {
+        const current = t.slug === topic.slug;
+        return (
+          <li key={t.slug}>
+            <Link
+              href={`${base}/${t.slug}`}
+              aria-current={current ? "page" : undefined}
+              className={`block rounded-control border-l-4 px-3 py-2.5 text-small font-semibold hover:bg-athens ${current ? "bg-athens text-ink" : "border-transparent"}`}
+              style={current ? { borderColor: accent.deep } : undefined}
+            >
+              {t.title}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <>
       <PageHero
@@ -35,30 +60,22 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
       />
       <div className="container-brand grid gap-10 py-12 md:py-16 lg:grid-cols-12">
         <aside className="lg:col-span-3" aria-label={`${meta.shortName} navigation`}>
-          <nav aria-label={`${meta.shortName} pages`} className="rounded-card bg-white p-4 shadow-card lg:sticky lg:top-28">
+          {/* Phones: a collapsed picker, so the page content is not pushed below a long link list. */}
+          <details className="group rounded-card bg-white shadow-card lg:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block text-caption font-bold uppercase tracking-[0.08em] text-ink-600">More in {meta.shortName}</span>
+                <span className="block text-small font-bold">{topic.title}</span>
+              </span>
+              <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <nav aria-label={`${meta.shortName} pages`} className="border-t border-ink-100 p-2">
+              {pageList}
+            </nav>
+          </details>
+          <nav aria-label={`${meta.shortName} pages`} className="hidden rounded-card bg-white p-4 shadow-card lg:sticky lg:top-28 lg:block">
             <p className="px-3 pb-2 text-caption font-bold uppercase tracking-[0.08em] text-ink-600">{meta.shortName}</p>
-            <ul>
-              <li>
-                <Link href={base} className="block rounded-control px-3 py-2.5 text-small font-semibold hover:bg-athens">
-                  Overview
-                </Link>
-              </li>
-              {c.topics.map((t) => {
-                const current = t.slug === topic.slug;
-                return (
-                  <li key={t.slug}>
-                    <Link
-                      href={`${base}/${t.slug}`}
-                      aria-current={current ? "page" : undefined}
-                      className={`block rounded-control border-l-4 px-3 py-2.5 text-small font-semibold hover:bg-athens ${current ? "bg-athens text-ink" : "border-transparent"}`}
-                      style={current ? { borderColor: accent.deep } : undefined}
-                    >
-                      {t.title}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            {pageList}
           </nav>
         </aside>
 

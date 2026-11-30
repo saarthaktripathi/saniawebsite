@@ -21,7 +21,7 @@ export function VerticalLogoCard({ verticalKey }: { verticalKey: VerticalContent
   const accent = verticalAccents[verticalKey];
   const src = (logos.verticals as Record<string, string>)[verticalKey];
   return (
-    <div className="rounded-card p-10 md:p-14" style={{ backgroundColor: accent.base }}>
+    <div className="rounded-card p-8 sm:p-10 md:p-14" style={{ backgroundColor: accent.base }}>
       {src ? (
         <Image src={src} alt={verticals[verticalKey].name} width={256} height={104} unoptimized className="mx-auto h-auto w-full max-w-[256px]" />
       ) : (

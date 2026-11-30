@@ -29,15 +29,15 @@ export function Metric({ label, value, href, tone = "default" }: { label: string
   const body = (
     <>
       <p className="text-caption font-bold uppercase tracking-[0.06em] text-ink-600">{label}</p>
-      <p className={`mt-2 text-h2 font-extrabold ${tone === "alert" ? "text-danger" : "text-ink"}`}>{value}</p>
+      <p className={`mt-2 text-h3 font-extrabold sm:text-h2 ${tone === "alert" ? "text-danger" : "text-ink"}`}>{value}</p>
     </>
   );
   return href ? (
-    <Link href={href} className="block rounded-card bg-white p-5 shadow-card hover:ring-2 hover:ring-royal">
+    <Link href={href} className="block rounded-card bg-white p-4 shadow-card hover:ring-2 hover:ring-royal sm:p-5">
       {body}
     </Link>
   ) : (
-    <div className="rounded-card bg-white p-5 shadow-card">{body}</div>
+    <div className="rounded-card bg-white p-4 shadow-card sm:p-5">{body}</div>
   );
 }
 

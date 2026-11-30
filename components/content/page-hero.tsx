@@ -35,7 +35,7 @@ export function PageHero({
             <h1 className={`text-h1 ${dark ? "text-white" : ""}`}>{title}</h1>
             {lead && <p className={`mt-6 text-body md:text-lead ${dark ? "text-white/90" : "text-ink-600"}`}>{lead}</p>}
             {status && <div className="mt-6">{status}</div>}
-            {actions && <div className="mt-8 flex flex-wrap gap-3">{actions}</div>}
+            {actions && <div className="mt-8 flex flex-wrap gap-3 max-sm:*:w-full">{actions}</div>}
           </div>
           {aside && <div className="lg:col-span-5">{aside}</div>}
         </div>

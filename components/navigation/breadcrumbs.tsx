@@ -25,7 +25,7 @@ export function Breadcrumbs({ items, tone = "light" }: { items: Crumb[]; tone?: 
                   </span>
                 ) : (
                   <>
-                    <Link href={c.href} className={`underline-offset-4 hover:underline ${tone === "dark" ? "text-white/85" : "text-ink-600"}`}>
+                    <Link href={c.href} className={`-my-2 inline-block py-2 underline-offset-4 hover:underline ${tone === "dark" ? "text-white/85" : "text-ink-600"}`}>
                       {c.label}
                     </Link>
                     <ChevronRight aria-hidden className={`size-3.5 ${tone === "dark" ? "text-white/70" : "text-ink-400"}`} />

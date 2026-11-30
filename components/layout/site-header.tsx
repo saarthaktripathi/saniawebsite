@@ -132,7 +132,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="container-brand flex h-[72px] items-center justify-between gap-4">
+      <div className="container-brand flex h-16 items-center justify-between gap-4 md:h-[72px]">
         <Logo height={34} />
         <nav ref={navRef} aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
@@ -148,10 +148,11 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/search" className="hidden min-h-11 min-w-11 place-items-center rounded-control hover:bg-athens md:grid" aria-label="Search">
+          <Link href="/search" className="grid min-h-11 min-w-11 place-items-center rounded-control hover:bg-athens" aria-label="Search">
             <Search aria-hidden className="size-5" />
           </Link>
-          <Link href="/contact" className={buttonClass("primary", "md", "hidden md:inline-flex")}>
+          {/* max-md:hidden, not hidden + md:inline-flex: the button base class sets inline-flex, which beat a plain `hidden`. */}
+          <Link href="/contact" className={buttonClass("primary", "md", "whitespace-nowrap max-md:hidden")}>
             Contact Sania
           </Link>
           <button

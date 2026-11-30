@@ -49,7 +49,7 @@ export default async function HomePage() {
             </h1>
             <p className="mt-6 max-w-2xl text-body text-ink-600 md:text-lead">{override.lead || messaging.overview}</p>
             <p className="mt-4 text-small font-bold text-ink-700">{messaging.pillars}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3 max-sm:*:w-full">
               <ButtonLink href="/verticals" size="lg">
                 Explore Our Services
               </ButtonLink>
@@ -60,7 +60,7 @@ export default async function HomePage() {
           </div>
           <div className="lg:col-span-5">
             {/* Primary logo on Royal Blue, as presented in the brand book (p.10). */}
-            <div className="grid place-items-center rounded-card bg-royal px-8 py-16 md:py-20">
+            <div className="grid place-items-center rounded-card bg-royal px-8 py-10 sm:py-16 md:py-20">
               <Image src={logos.horizontalWhite.src} alt="" width={320} height={73} unoptimized priority className="h-auto w-full max-w-[320px]" />
             </div>
             <ul className="mt-3 grid grid-cols-7 gap-1.5" aria-label="The seven Sania verticals">

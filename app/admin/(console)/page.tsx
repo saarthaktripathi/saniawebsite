@@ -33,7 +33,7 @@ export default async function DashboardPage() {
   return (
     <AdminPage title={`Welcome, ${actor.name.split(" ")[0]}`} description="Live figures within your access scope.">
       {canEnquiries && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <Metric label="Total enquiries" value={total} href="/admin/enquiries" />
           <Metric label="New" value={fresh} href="/admin/enquiries?status=NEW" />
           <Metric label="Pending assignment" value={unassigned} href="/admin/enquiries?assigned=none" />

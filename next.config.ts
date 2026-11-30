@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2", "pg", "embedded-postgres", "nodemailer"],
   images: { formats: ["image/avif", "image/webp"] },
+  // The persistent dev cache (Next 16.4) drifts out of sync and makes `next dev` answer every
+  // page load with "HMR hash mismatch", reloading the browser in a loop. Dev only; builds still cache.
+  experimental: { turbopackFileSystemCacheForDev: false },
   async headers() {
     return [
       { source: "/:path*", headers: commonHeaders },
