@@ -12,7 +12,7 @@ export function SectionBody({ s }: { s: SimplePageSection }) {
   return (
     <div className="space-y-6">
       {s.body?.map((p) => (
-        <p key={p.slice(0, 40)} className="max-w-3xl text-body text-ink-700">
+        <p key={p.slice(0, 40)} className="max-w-3xl text-body text-fg-soft">
           {p}
         </p>
       ))}
@@ -22,7 +22,7 @@ export function SectionBody({ s }: { s: SimplePageSection }) {
           {s.items.map((it) => (
             <Card key={it.title} className="h-full">
               <h3 className="text-h4 font-bold">{it.title}</h3>
-              <p className="mt-2 text-small text-ink-600 md:text-body">{it.body}</p>
+              <p className="mt-2 text-small text-fg-muted md:text-body">{it.body}</p>
             </Card>
           ))}
         </div>

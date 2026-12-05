@@ -29,9 +29,9 @@ export function PreferencesForm() {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="max-w-xl rounded-card bg-white p-6 shadow-card md:p-8" aria-label="Withdraw marketing permission">
+    <form noValidate onSubmit={onSubmit} className="max-w-xl rounded-card bg-surface p-6 shadow-card md:p-8" aria-label="Withdraw marketing permission">
       <h2 className="text-h4 font-bold">Stop optional marketing updates</h2>
-      <p className="mt-2 text-small text-ink-600">Enter the email address you used. Messages needed to respond to an open enquiry are not affected.</p>
+      <p className="mt-2 text-small text-fg-muted">Enter the email address you used. Messages needed to respond to an open enquiry are not affected.</p>
       <div className="mt-5">
         <FieldShell id="pref-email" label="Email address" required error={state.kind === "error" ? state.message : undefined}>
           <input id="pref-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={state.kind === "error" ? true : undefined} aria-describedby={state.kind === "error" ? "pref-email-err" : undefined} className={inputClass(state.kind === "error")} />

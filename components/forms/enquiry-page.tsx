@@ -35,7 +35,7 @@ export function EnquiryPage({ form }: { form: FormDef }) {
         <aside className="space-y-5 lg:col-span-4" aria-label="About this enquiry">
           <Card>
             <h2 className="text-h4 font-bold">What happens next</h2>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-small text-ink-700">
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-small text-fg-soft">
               <li>Your enquiry is saved securely and you receive a reference number.</li>
               <li>
                 It is routed to the <strong>{DEPARTMENTS[form.department].name}</strong> team.
@@ -46,15 +46,15 @@ export function EnquiryPage({ form }: { form: FormDef }) {
           </Card>
           <Card>
             <h2 className="text-h4 font-bold">Your information</h2>
-            <p className="mt-3 text-small text-ink-700">
+            <p className="mt-3 text-small text-fg-soft">
               We use these details only to respond to this enquiry. Optional marketing updates are a separate choice. Please do not include identity documents, bank details or
               passwords.
             </p>
-            <Link href="/privacy/requests" className="mt-3 inline-block text-small font-bold text-royal underline underline-offset-4">
+            <Link href="/privacy/requests" className="mt-3 inline-block text-small font-bold text-accent underline underline-offset-4">
               Your data rights
             </Link>
           </Card>
-          <Link href={back.href} className="block text-small font-bold text-royal underline underline-offset-4">
+          <Link href={back.href} className="block text-small font-bold text-accent underline underline-offset-4">
             ← {back.label}
           </Link>
         </aside>

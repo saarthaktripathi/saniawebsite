@@ -12,14 +12,14 @@ export function FeatureBlock({ feature, accent }: { feature: Feature; accent: st
       return (
         <div>
           <h3 className="text-h3 font-extrabold">{feature.title}</h3>
-          {feature.intro && <p className="mt-3 max-w-3xl text-body text-ink-600">{feature.intro}</p>}
+          {feature.intro && <p className="mt-3 max-w-3xl text-body text-fg-muted">{feature.intro}</p>}
           <div className="mt-6">
             <Tabs
               label={feature.title}
               tabs={feature.tabs.map((t) => ({
                 label: t.label,
                 content: (
-                  <div className="rounded-card bg-white p-6 shadow-card md:p-8">
+                  <div className="rounded-card bg-surface p-6 shadow-card md:p-8">
                     <h4 className="text-h4 font-bold">{t.heading}</h4>
                     <ul className="mt-4 grid gap-3 md:grid-cols-2">
                       {t.points.map((p) => (
@@ -45,13 +45,13 @@ export function FeatureBlock({ feature, accent }: { feature: Feature; accent: st
       return (
         <div>
           <h3 className="text-h3 font-extrabold">{feature.title}</h3>
-          {feature.intro && <p className="mt-3 max-w-3xl text-body text-ink-600">{feature.intro}</p>}
-          <div className="mt-6 overflow-x-auto rounded-card bg-white shadow-card" tabIndex={0} role="region" aria-label={`${feature.title} (scrollable table)`}>
+          {feature.intro && <p className="mt-3 max-w-3xl text-body text-fg-muted">{feature.intro}</p>}
+          <div className="mt-6 overflow-x-auto rounded-card bg-surface shadow-card" tabIndex={0} role="region" aria-label={`${feature.title} (scrollable table)`}>
             <table className="w-full min-w-[640px] border-collapse text-left text-small">
               <caption className="sr-only">{feature.title}</caption>
               <thead>
-                <tr className="border-b border-ink-100">
-                  <th scope="col" className="p-4 font-bold text-ink-600">
+                <tr className="border-b border-line">
+                  <th scope="col" className="p-4 font-bold text-fg-muted">
                     <span className="sr-only">Aspect</span>
                   </th>
                   {feature.columns.map((c) => (
@@ -63,12 +63,12 @@ export function FeatureBlock({ feature, accent }: { feature: Feature; accent: st
               </thead>
               <tbody>
                 {feature.rows.map((r) => (
-                  <tr key={r.label} className="border-b border-ink-100 last:border-0">
+                  <tr key={r.label} className="border-b border-line last:border-0">
                     <th scope="row" className="p-4 align-top font-bold">
                       {r.label}
                     </th>
                     {r.values.map((v, i) => (
-                      <td key={`${r.label}-${i}`} className="p-4 align-top text-ink-700">
+                      <td key={`${r.label}-${i}`} className="p-4 align-top text-fg-soft">
                         {v}
                       </td>
                     ))}
@@ -77,7 +77,7 @@ export function FeatureBlock({ feature, accent }: { feature: Feature; accent: st
               </tbody>
             </table>
           </div>
-          {feature.note && <p className="mt-3 text-caption text-ink-600">{feature.note}</p>}
+          {feature.note && <p className="mt-3 text-caption text-fg-muted">{feature.note}</p>}
         </div>
       );
     case "notice":
@@ -97,7 +97,7 @@ export function FeatureBlock({ feature, accent }: { feature: Feature; accent: st
       return (
         <div>
           <h3 className="text-h3 font-extrabold">{feature.title}</h3>
-          {feature.intro && <p className="mb-6 mt-3 max-w-3xl text-body text-ink-600">{feature.intro}</p>}
+          {feature.intro && <p className="mb-6 mt-3 max-w-3xl text-body text-fg-muted">{feature.intro}</p>}
           <Steps steps={feature.stages} />
         </div>
       );
@@ -105,12 +105,12 @@ export function FeatureBlock({ feature, accent }: { feature: Feature; accent: st
       return (
         <div>
           <h3 className="text-h3 font-extrabold">{feature.title}</h3>
-          {feature.intro && <p className="mt-3 max-w-3xl text-body text-ink-600">{feature.intro}</p>}
+          {feature.intro && <p className="mt-3 max-w-3xl text-body text-fg-muted">{feature.intro}</p>}
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {feature.groups.map((g) => (
-              <div key={g.heading} className="rounded-card bg-white p-6 shadow-card">
+              <div key={g.heading} className="rounded-card bg-surface p-6 shadow-card">
                 <h4 className="text-h4 font-bold">{g.heading}</h4>
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-small text-ink-700 md:text-body">
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-small text-fg-soft md:text-body">
                   {g.items.map((i) => (
                     <li key={i}>{i}</li>
                   ))}

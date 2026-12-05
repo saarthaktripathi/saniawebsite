@@ -39,7 +39,7 @@ export default async function InsightArticle({ params }: Props) {
       />
       <article className="container-brand py-12">
         {/* Body is stored as plain text and rendered as text — never as HTML. */}
-        <div className="max-w-3xl space-y-5 text-body text-ink-700">
+        <div className="max-w-3xl space-y-5 text-body text-fg-soft">
           {p.body.split(/\n{2,}/).map((para, i) => (
             <p key={i}>{para}</p>
           ))}
@@ -52,7 +52,7 @@ export default async function InsightArticle({ params }: Props) {
             <ul className="mt-3 list-disc space-y-1 pl-5 text-small">
               {p.sources.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="text-royal underline">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="text-accent underline">
                     {s.label}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
@@ -62,7 +62,7 @@ export default async function InsightArticle({ params }: Props) {
           </section>
         )}
         <p className="mt-10">
-          <Link href="/insights" className="font-bold text-royal underline">
+          <Link href="/insights" className="font-bold text-accent underline">
             ← All insights
           </Link>
         </p>

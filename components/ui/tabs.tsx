@@ -22,7 +22,7 @@ export function Tabs({ tabs, label }: { tabs: { label: string; content: ReactNod
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2 rounded-card bg-white p-2 shadow-card">
+      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2 rounded-card bg-surface p-2 shadow-card">
         {tabs.map((t, i) => (
           <button
             key={t.label}
@@ -38,7 +38,7 @@ export function Tabs({ tabs, label }: { tabs: { label: string; content: ReactNod
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKey(e, i)}
             className={`min-h-11 flex-1 rounded-control px-4 py-2 text-small font-bold md:text-body ${
-              active === i ? "bg-royal text-white" : "text-ink-700 hover:bg-athens"
+              active === i ? "bg-royal text-white" : "text-fg-soft hover:bg-surface-2"
             }`}
           >
             {t.label}

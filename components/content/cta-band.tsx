@@ -15,7 +15,7 @@ export function CtaBand({
   children?: ReactNode;
 }) {
   return (
-    <section aria-labelledby="cta-heading" className="bg-athens py-14 md:py-20">
+    <section aria-labelledby="cta-heading" className="bg-surface-2 py-14 md:py-20">
       <div className="container-brand">
         <div className="rounded-card bg-royal px-6 py-10 text-white md:px-12 md:py-14">
           <h2 id="cta-heading" className="max-w-3xl text-h3 font-extrabold text-white md:text-h2">

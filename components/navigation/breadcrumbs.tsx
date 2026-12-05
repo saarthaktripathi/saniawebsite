@@ -20,15 +20,15 @@ export function Breadcrumbs({ items, tone = "light" }: { items: Crumb[]; tone?: 
             return (
               <li key={c.href} className="flex items-center gap-1.5">
                 {last ? (
-                  <span aria-current="page" className={`font-bold ${tone === "dark" ? "text-white" : "text-ink"}`}>
+                  <span aria-current="page" className={`font-bold ${tone === "dark" ? "text-white" : "text-fg"}`}>
                     {c.label}
                   </span>
                 ) : (
                   <>
-                    <Link href={c.href} className={`-my-2 inline-block py-2 underline-offset-4 hover:underline ${tone === "dark" ? "text-white/85" : "text-ink-600"}`}>
+                    <Link href={c.href} className={`-my-2 inline-block py-2 underline-offset-4 hover:underline ${tone === "dark" ? "text-white/85" : "text-fg-muted"}`}>
                       {c.label}
                     </Link>
-                    <ChevronRight aria-hidden className={`size-3.5 ${tone === "dark" ? "text-white/70" : "text-ink-400"}`} />
+                    <ChevronRight aria-hidden className={`size-3.5 ${tone === "dark" ? "text-white/70" : "text-fg-faint"}`} />
                   </>
                 )}
               </li>

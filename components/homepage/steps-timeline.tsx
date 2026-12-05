@@ -41,7 +41,7 @@ export function StepsTimeline({ steps }: { steps: Step[] }) {
   return (
     <ol ref={ref} className="relative grid gap-8 pl-14 lg:grid-cols-4 lg:gap-6 lg:pl-0 lg:pt-16" style={{ "--p": progress } as React.CSSProperties}>
       {/* Track and fill: vertical on phones, horizontal from lg. */}
-      <span aria-hidden className="absolute bottom-6 left-[19px] top-2 w-0.5 rounded-full bg-white/20 lg:bottom-auto lg:left-5 lg:right-[calc((100%-72px)/4-20px)] lg:top-[19px] lg:h-0.5 lg:w-auto" />
+      <span aria-hidden className="absolute bottom-6 left-[19px] top-2 w-0.5 rounded-full bg-surface/20 lg:bottom-auto lg:left-5 lg:right-[calc((100%-72px)/4-20px)] lg:top-[19px] lg:h-0.5 lg:w-auto" />
       <span
         aria-hidden
         className="absolute bottom-6 left-[19px] top-2 w-0.5 origin-top scale-y-[var(--p)] rounded-full bg-atlantis transition-transform duration-150 ease-out lg:bottom-auto lg:left-5 lg:right-[calc((100%-72px)/4-20px)] lg:top-[19px] lg:h-0.5 lg:w-auto lg:origin-left lg:scale-x-[var(--p)] lg:scale-y-100"
@@ -58,7 +58,7 @@ export function StepsTimeline({ steps }: { steps: Step[] }) {
             >
               {i + 1}
             </span>
-            <div className={`rounded-card p-6 transition-[background-color,transform] duration-500 ${lit ? "translate-y-0 bg-white/12" : "translate-y-2 bg-white/5"}`}>
+            <div className={`rounded-card p-6 transition-[background-color,transform] duration-500 ${lit ? "translate-y-0 bg-surface/12" : "translate-y-2 bg-surface/5"}`}>
               <h3 className="text-h4 font-bold text-white">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}

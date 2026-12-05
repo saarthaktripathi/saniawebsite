@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 export function inputClass(invalid: boolean): string {
-  return `peer block w-full min-h-12 rounded-control border-2 bg-white px-4 py-2.5 text-body text-ink placeholder:text-ink-400 transition-[border-color,box-shadow,background-color] duration-150 ease-out hover:border-ink-500 focus:border-royal focus:bg-royal-50 focus:outline-none focus:ring-4 focus:ring-royal/15 ${
-    invalid ? "border-danger field-shake" : "border-ink-400"
+  return `peer block w-full min-h-12 rounded-control border-2 bg-field px-4 py-2.5 text-body text-fg placeholder:text-fg-faint transition-[border-color,box-shadow,background-color] duration-150 ease-out hover:border-fg-subtle focus:border-royal focus:bg-tint focus:outline-none focus:ring-4 focus:ring-royal/15 ${
+    invalid ? "border-danger field-shake" : "border-line-input"
   }`;
 }
 
@@ -32,10 +32,10 @@ export function FieldShell({
   return (
     <div className={`group/field ${wide ? "md:col-span-2" : ""}`}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="block text-small font-bold transition-colors duration-150 group-focus-within/field:text-royal">
+        <label htmlFor={id} className="block text-small font-bold transition-colors duration-150 group-focus-within/field:text-accent">
           {label}
           {required && <span aria-hidden> *</span>}
-          {!required && <span className="font-medium text-ink-600"> (optional)</span>}
+          {!required && <span className="font-medium text-fg-muted"> (optional)</span>}
         </label>
         {aside}
       </div>
@@ -48,7 +48,7 @@ export function FieldShell({
         )}
       </div>
       {help && (
-        <p id={`${id}-help`} className="mt-1.5 text-caption text-ink-600">
+        <p id={`${id}-help`} className="mt-1.5 text-caption text-fg-muted">
           {help}
         </p>
       )}

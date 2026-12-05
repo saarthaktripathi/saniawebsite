@@ -49,19 +49,19 @@ export function PrivacyRequestForm({ fixedType }: { fixedType?: PrivacyRequestTy
 
   if (state.kind === "done") {
     return (
-      <div ref={live} tabIndex={-1} role="status" className="rounded-card bg-white p-8 shadow-card">
+      <div ref={live} tabIndex={-1} role="status" className="rounded-card bg-surface p-8 shadow-card">
         <p className="text-h4 font-bold">Your request has been recorded</p>
         <p className="mt-2 text-body">
           Reference: <strong className="font-mono">{state.reference}</strong>
         </p>
-        <p className="mt-2 text-small text-ink-600">We may contact you to verify your identity before acting on the request. Please keep this reference.</p>
+        <p className="mt-2 text-small text-fg-muted">We may contact you to verify your identity before acting on the request. Please keep this reference.</p>
       </div>
     );
   }
 
   const err = (n: string) => errors[n];
   return (
-    <form noValidate onSubmit={onSubmit} className="rounded-card bg-white p-6 shadow-card md:p-10" aria-label={fixedType === "GRIEVANCE" ? "Grievance form" : "Data rights request form"}>
+    <form noValidate onSubmit={onSubmit} className="rounded-card bg-surface p-6 shadow-card md:p-10" aria-label={fixedType === "GRIEVANCE" ? "Grievance form" : "Data rights request form"}>
       <div ref={live} tabIndex={-1} aria-live="assertive" className="focus:outline-none">
         {state.kind === "error" && (
           <p role="alert" className="mb-6 rounded-control border-l-4 border-danger bg-danger-bg p-4 font-bold text-danger">
@@ -104,7 +104,7 @@ export function PrivacyRequestForm({ fixedType }: { fixedType?: PrivacyRequestTy
         <label htmlFor="p-website-confirm">Leave empty</label>
         <input id="p-website-confirm" tabIndex={-1} autoComplete="off" value={v.website_confirm ?? ""} onChange={(e) => set("website_confirm", e.target.value)} />
       </div>
-      <div className="mt-6 flex gap-3 rounded-control bg-athens p-4">
+      <div className="mt-6 flex gap-3 rounded-control bg-surface-2 p-4">
         <input id="p-decl" type="checkbox" checked={declaration} onChange={(e) => setDeclaration(e.target.checked)} aria-invalid={err("declaration") ? true : undefined} aria-describedby={err("declaration") ? "p-decl-err" : undefined} className="mt-1 size-5 shrink-0 accent-royal" />
         <div>
           <label htmlFor="p-decl" className="text-small">

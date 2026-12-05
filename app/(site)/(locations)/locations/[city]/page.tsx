@@ -56,16 +56,16 @@ export default async function CityPage({ params }: Props) {
               const key = v.verticalKey as keyof typeof verticals;
               return (
                 <li key={key}>
-                  <Link href={`/locations/${c.slug}/${key}`} className="block h-full rounded-card border-t-4 bg-white p-6 shadow-card hover:shadow-lg" style={{ borderColor: verticalAccents[key].base }}>
+                  <Link href={`/locations/${c.slug}/${key}`} className="block h-full rounded-card border-t-4 bg-surface p-6 shadow-card hover:shadow-lg" style={{ borderColor: verticalAccents[key].base }}>
                     <span className="block text-h4 font-bold">{verticals[key].name}</span>
-                    <span className="mt-2 block text-small text-ink-600">{AVAILABILITY[v.availability as keyof typeof AVAILABILITY]}</span>
+                    <span className="mt-2 block text-small text-fg-muted">{AVAILABILITY[v.availability as keyof typeof AVAILABILITY]}</span>
                   </Link>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="rounded-card bg-white p-6 text-body shadow-card">No individual services have been verified for this city yet. Please send an enquiry and the team will confirm.</p>
+          <p className="rounded-card bg-surface p-6 text-body shadow-card">No individual services have been verified for this city yet. Please send an enquiry and the team will confirm.</p>
         )}
       </div>
       <CtaBand title={`Need support in ${c.city}?`} body="Send an enquiry and the responsible team will confirm what is available." primary={{ label: "Send an enquiry", href: "/enquiry/general" }} secondary={{ label: "All locations", href: "/locations" }} />

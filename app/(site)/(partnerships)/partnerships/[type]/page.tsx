@@ -6,6 +6,8 @@ import { PARTNERSHIP_ORDER, partnershipsMeta } from "@/config/partnerships";
 import { verticalAccents } from "@/config/brand";
 import { verticals } from "@/config/verticals";
 import { PageHero } from "@/components/content/page-hero";
+import { ModelHero } from "@/components/models/model-hero";
+import { MODEL_ACCENTS } from "@/components/models/accents";
 import { CtaBand } from "@/components/content/cta-band";
 import { Accordion } from "@/components/ui/accordion";
 import { ButtonLink } from "@/components/ui/button";
@@ -64,10 +66,11 @@ export default async function PartnershipPage({ params }: Props) {
             </ButtonLink>
           </>
         }
+        aside={<ModelHero variant={type} accent={MODEL_ACCENTS[type]} />}
       />
 
       <Section id="overview" tone="default" eyebrow="1 · Overview" title="Partnership overview">
-        <div className="max-w-3xl space-y-4 text-body text-ink-700">
+        <div className="max-w-3xl space-y-4 text-body text-fg-soft">
           {p.overview.map((x) => (
             <p key={x.slice(0, 40)}>{x}</p>
           ))}
@@ -77,9 +80,9 @@ export default async function PartnershipPage({ params }: Props) {
       <Section id="involves" tone="white" eyebrow="2 · Collaboration" title="What the collaboration involves">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {p.involves.map((i) => (
-            <Card key={i.title} className="h-full bg-athens shadow-none">
+            <Card key={i.title} className="h-full bg-surface-2 shadow-none">
               <h3 className="text-h4 font-bold">{i.title}</h3>
-              <p className="mt-2 text-small text-ink-700 md:text-body">{i.body}</p>
+              <p className="mt-2 text-small text-fg-soft md:text-body">{i.body}</p>
             </Card>
           ))}
         </div>
@@ -120,8 +123,8 @@ export default async function PartnershipPage({ params }: Props) {
       </Section>
 
       <Section id="apply" tone="white" eyebrow="8 · Enquiry" title="Start your application">
-        <Card className="flex flex-col gap-6 bg-athens shadow-none md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-body text-ink-700">
+        <Card className="flex flex-col gap-6 bg-surface-2 shadow-none md:flex-row md:items-center md:justify-between">
+          <p className="max-w-2xl text-body text-fg-soft">
             Use the dedicated {meta.name.toLowerCase()} form so your enquiry reaches the right team. Submitting starts a review — it is not an approval or agreement.
           </p>
           <ButtonLink href={meta.formHref} size="lg">
@@ -147,8 +150,8 @@ export default async function PartnershipPage({ params }: Props) {
 
       <Section id="faqs" tone="white" eyebrow="10 · FAQs" title="Frequently asked questions">
         <Accordion items={[...p.faqs, ...extraFaqs]} />
-        <p className="mt-6 text-small text-ink-600">
-          How partner information is handled: <Link href="/privacy/partners" className="font-bold text-royal underline">Partner Privacy Notice</Link>.
+        <p className="mt-6 text-small text-fg-muted">
+          How partner information is handled: <Link href="/privacy/partners" className="font-bold text-accent underline">Partner Privacy Notice</Link>.
         </p>
       </Section>
 

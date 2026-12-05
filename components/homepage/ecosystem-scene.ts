@@ -1,10 +1,13 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   Color,
+  ConeGeometry,
   DirectionalLight,
+  DoubleSide,
   EdgesGeometry,
   Euler,
   Group,
@@ -24,6 +27,7 @@ import {
   Scene,
   ShaderMaterial,
   SphereGeometry,
+  SpotLight,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
@@ -146,6 +150,41 @@ export function createEcosystemScene(opts: EcosystemSceneOptions): EcosystemScen
   rim.position.set(5, -2, -6);
   scene.add(rim);
 
+  // The spotlight: a soft-edged beam from above onto the orb, with a visible cone of light.
+  const SPOT_Y = 8.5;
+  const spot = new SpotLight("#ffffff", 90, 0, 0.42, 0.75, 1.3);
+  spot.position.set(0, SPOT_Y, 1.2);
+  scene.add(spot, spot.target);
+  const CONE_H = 8.2;
+  const beamMaterial = new ShaderMaterial({
+    uniforms: { uColor: { value: new Color(ROYAL_200) }, uOpacity: { value: 0.16 } },
+    vertexShader: /* glsl */ `
+      varying float vY; varying vec3 vNormal; varying vec3 vView;
+      void main() {
+        vY = (position.y + ${(CONE_H / 2).toFixed(2)}) / ${CONE_H.toFixed(2)};
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vView = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor; uniform float uOpacity;
+      varying float vY; varying vec3 vNormal; varying vec3 vView;
+      void main() {
+        float facing = pow(abs(dot(vNormal, vView)), 1.6);
+        float fall = pow(vY, 0.9) * smoothstep(0.0, 0.25, vY);
+        gl_FragColor = vec4(uColor, facing * fall * uOpacity);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    side: DoubleSide,
+  });
+  const beam = new Mesh(new ConeGeometry(2.7, CONE_H, 64, 1, true), beamMaterial);
+  beam.position.set(0, SPOT_Y - CONE_H / 2, 0.6);
+  scene.add(beam);
+
   const glow = glowTexture();
   const world = new Group();
   scene.add(world);
@@ -179,6 +218,7 @@ export function createEcosystemScene(opts: EcosystemSceneOptions): EcosystemScen
       }`,
     transparent: true,
     depthWrite: false,
+    blending: AdditiveBlending,
   });
   const halo = new Mesh(new SphereGeometry(1.3, 48, 32), rimMaterial);
   coreGroup.add(halo);
@@ -186,6 +226,26 @@ export function createEcosystemScene(opts: EcosystemSceneOptions): EcosystemScen
   const shellMaterial = new LineBasicMaterial({ color: ROYAL_300, transparent: true, opacity: 0.5 });
   const shell = new LineSegments(new EdgesGeometry(new IcosahedronGeometry(1.5, 1)), shellMaterial);
   coreGroup.add(shell);
+
+  // The Sania logo on the globe: the approved white lockup on the Royal core (brand book p.10),
+  // always facing the viewer from the core's front surface.
+  const logoMaterial = new SpriteMaterial({ transparent: true, toneMapped: false, depthWrite: false, opacity: 0 });
+  const logo = new Sprite(logoMaterial);
+  world.add(logo);
+  const logoImage = new Image();
+  logoImage.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = Math.round((1024 * 197.22) / 862.76);
+    c.getContext("2d")?.drawImage(logoImage, 0, 0, c.width, c.height);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 4;
+    logoMaterial.map = tex;
+    logoMaterial.needsUpdate = true;
+    logoMaterial.opacity = 1;
+  };
+  logoImage.src = "/brand/sania-logo-horizontal-white.svg";
 
   // ── Hero orbit rings and the verticals ring ────────────────────────────────────────────
   const heroRingMaterials: LineBasicMaterial[] = [];
@@ -228,7 +288,7 @@ export function createEcosystemScene(opts: EcosystemSceneOptions): EcosystemScen
     const material = new MeshPhysicalMaterial({ color: hex, roughness: 0.32, clearcoat: 0.9, emissive: hex, emissiveIntensity: 0.14, transparent: true });
     const mesh = new Mesh(nodeGeo, material);
     group.add(mesh);
-    const haloSprite = new Sprite(new SpriteMaterial({ map: glow, color: hex, transparent: true, opacity: 0.4, depthWrite: false }));
+    const haloSprite = new Sprite(new SpriteMaterial({ map: glow, color: hex, transparent: true, opacity: 0.4, depthWrite: false, blending: AdditiveBlending }));
     haloSprite.scale.setScalar(1.1);
     group.add(haloSprite);
     world.add(group);
@@ -372,6 +432,10 @@ export function createEcosystemScene(opts: EcosystemSceneOptions): EcosystemScen
     shell.rotation.y = time * 0.12;
     shell.rotation.x = time * 0.05;
     core.rotation.y = time * 0.08;
+    // Logo sits on the core's surface, on the side facing the camera.
+    logo.position.copy(camera.position).normalize().multiplyScalar(coreScale * 1.03);
+    logo.scale.set(1.5 * coreScale, (1.5 * coreScale * 197.22) / 862.76, 1);
+    beamMaterial.uniforms.uOpacity!.value = 0.16 * (1 - 0.55 * wD);
     rimMaterial.uniforms.uOpacity!.value = 0.5 + 0.12 * wD;
 
     // Vertical nodes
@@ -540,6 +604,8 @@ export function createEcosystemScene(opts: EcosystemSceneOptions): EcosystemScen
         else mat?.dispose();
       });
       glow.dispose();
+      logoMaterial.map?.dispose();
+      logoImage.onload = null;
       renderer.dispose();
     },
   };

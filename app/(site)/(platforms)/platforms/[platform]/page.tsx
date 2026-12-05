@@ -6,6 +6,8 @@ import { PLATFORM_ORDER, platformsMeta, platformStatusLabel } from "@/config/pla
 import { verticalAccents } from "@/config/brand";
 import { verticals } from "@/config/verticals";
 import { PageHero } from "@/components/content/page-hero";
+import { ModelHero } from "@/components/models/model-hero";
+import { MODEL_ACCENTS } from "@/components/models/accents";
 import { CtaBand } from "@/components/content/cta-band";
 import { Accordion } from "@/components/ui/accordion";
 import { StatusBadge } from "@/components/ui/badge";
@@ -69,6 +71,7 @@ export default async function PlatformPage({ params }: Props) {
             </Link>
           )
         }
+        aside={<ModelHero variant={platform} accent={MODEL_ACCENTS[platform]} />}
       />
 
       {!live.launchUrl && (
@@ -80,7 +83,7 @@ export default async function PlatformPage({ params }: Props) {
       )}
 
       <Section id="purpose" tone="default" eyebrow="Purpose" title={`What ${meta.name.replace("Sania ", "")} is for`}>
-        <div className="max-w-3xl space-y-4 text-body text-ink-700">
+        <div className="max-w-3xl space-y-4 text-body text-fg-soft">
           {c.purpose.map((x) => (
             <p key={x.slice(0, 40)}>{x}</p>
           ))}
@@ -90,9 +93,9 @@ export default async function PlatformPage({ params }: Props) {
       <Section id="capabilities" tone="white" eyebrow="Planned capabilities" title="What it is intended to do" intro="These capabilities are planned and may change before release. None of them is available yet unless the status above says Live.">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {c.plannedCapabilities.map((i) => (
-            <Card key={i.title} className="h-full bg-athens shadow-none">
+            <Card key={i.title} className="h-full bg-surface-2 shadow-none">
               <h3 className="text-h4 font-bold">{i.title}</h3>
-              <p className="mt-2 text-small text-ink-700 md:text-body">{i.body}</p>
+              <p className="mt-2 text-small text-fg-soft md:text-body">{i.body}</p>
             </Card>
           ))}
         </div>
@@ -100,7 +103,7 @@ export default async function PlatformPage({ params }: Props) {
 
       <Section id="audience" tone="default" eyebrow="Eligible audience" title="Who it is for">
         <CheckList items={c.eligibleAudience} />
-        <p className="mt-6 text-small text-ink-700">{c.privacyNote}</p>
+        <p className="mt-6 text-small text-fg-soft">{c.privacyNote}</p>
       </Section>
 
       <Section id="verticals" tone="white" eyebrow="Connected verticals" title="Associated Sania verticals">

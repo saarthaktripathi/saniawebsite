@@ -26,7 +26,7 @@ export default async function InsightsPage() {
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
               <li key={p.slug}>
-                <LinkCard href={`/insights/${p.slug}`} title={p.title} body={p.excerpt} meta={<span className="text-caption text-ink-600">{fmt.format(p.publishedAt)}</span>} cta="Read article" />
+                <LinkCard href={`/insights/${p.slug}`} title={p.title} body={p.excerpt} meta={<span className="text-caption text-fg-muted">{fmt.format(p.publishedAt)}</span>} cta="Read article" />
               </li>
             ))}
           </ul>

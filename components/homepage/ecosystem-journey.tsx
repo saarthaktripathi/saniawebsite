@@ -168,11 +168,11 @@ export function EcosystemJourney({ nodes, platformCount, hero, children }: { nod
   }
 
   return (
-    <div ref={rootRef} className="relative bg-white">
+    <div ref={rootRef} className="relative">
       <div className="container-brand lg:grid lg:grid-cols-12 lg:gap-x-6">
         <div
           ref={stageRef}
-          className="journey-stage sticky top-16 z-10 -mx-[var(--margin)] h-[34svh] bg-white md:top-[72px] lg:col-span-6 lg:col-start-7 lg:row-span-4 lg:row-start-1 lg:mx-0 lg:h-[calc(100svh-72px)] lg:self-start lg:bg-transparent"
+          className="journey-stage sticky top-16 z-10 -mx-[var(--margin)] h-[34svh] bg-ink/85 backdrop-blur-md md:top-[72px] lg:col-span-6 lg:col-start-7 lg:row-span-4 lg:row-start-1 lg:mx-0 lg:h-[calc(100svh-72px)] lg:self-start lg:bg-transparent"
         >
           <EcosystemPoster nodes={nodes} hidden={ready} />
           <canvas
@@ -201,13 +201,13 @@ export function EcosystemJourney({ nodes, platformCount, hero, children }: { nod
               onClick={togglePause}
               aria-label={paused ? "Play the ecosystem animation" : "Pause the ecosystem animation"}
               aria-pressed={paused}
-              className="absolute bottom-3 right-[var(--margin)] z-10 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-card ring-1 ring-ink-100 transition-colors hover:bg-athens lg:right-3"
+              className="absolute bottom-3 right-[var(--margin)] z-10 grid size-10 place-items-center rounded-full bg-surface-2 text-fg shadow-card ring-1 ring-line transition-colors hover:bg-surface-2 lg:right-3"
             >
               {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
             </button>
           )}
           {/* Soft edge so chapter text slides under the stage cleanly on phones. */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-6 h-6 bg-gradient-to-b from-white to-transparent lg:hidden" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-6 h-6 bg-gradient-to-b from-ink/85 to-transparent lg:hidden" />
         </div>
 
         <div data-stage="0" className="lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center">

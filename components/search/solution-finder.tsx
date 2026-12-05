@@ -21,8 +21,8 @@ export function SolutionFinder() {
   }
 
   return (
-    <div className="rounded-card bg-white p-6 shadow-card md:p-10">
-      <p className="text-caption font-bold uppercase tracking-[0.08em] text-ink-600">Step {step} of 3</p>
+    <div className="rounded-card bg-surface p-6 shadow-card md:p-10">
+      <p className="text-caption font-bold uppercase tracking-[0.08em] text-fg-muted">Step {step} of 3</p>
       {step === 1 && (
         <form
           onSubmit={(e) => {
@@ -38,7 +38,7 @@ export function SolutionFinder() {
             </legend>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {AUDIENCES.map((x) => (
-                <label key={x.key} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control border-2 p-4 font-bold ${audience === x.key ? "border-royal bg-royal-50" : "border-ink-100"}`}>
+                <label key={x.key} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control border-2 p-4 font-bold ${audience === x.key ? "border-royal bg-tint" : "border-line"}`}>
                   <input type="radio" name="audience" value={x.key} checked={audience === x.key} onChange={() => setAudience(x.key)} className="size-5 accent-royal" />
                   {x.label}
                 </label>
@@ -65,7 +65,7 @@ export function SolutionFinder() {
             </legend>
             <div className="mt-6 grid gap-3 md:grid-cols-2">
               {options.map((o) => (
-                <label key={o.href} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control border-2 p-4 font-semibold ${dest === o.href ? "border-royal bg-royal-50" : "border-ink-100"}`}>
+                <label key={o.href} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control border-2 p-4 font-semibold ${dest === o.href ? "border-royal bg-tint" : "border-line"}`}>
                   <input type="radio" name="destination" value={o.href} checked={dest === o.href} onChange={() => setDest(o.href)} className="size-5 accent-royal" />
                   {o.label}
                 </label>
@@ -87,7 +87,7 @@ export function SolutionFinder() {
           <h2 ref={heading} tabIndex={-1} className="text-h3 font-extrabold focus:outline-none">
             Your recommended next step
           </h2>
-          <p className="mt-3 text-body text-ink-600">{a.summary}</p>
+          <p className="mt-3 text-body text-fg-muted">{a.summary}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href={chosen.href} className={buttonClass("primary", "lg")}>
               {chosen.label}

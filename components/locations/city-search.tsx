@@ -65,14 +65,14 @@ export function CitySearch({ cities }: { cities: CityOption[] }) {
   const found = geo.kind === "found" ? cities.find((c) => c.slug === geo.slug) : undefined;
 
   return (
-    <div className="rounded-card bg-white p-6 shadow-card md:p-8">
+    <div className="rounded-card bg-surface p-6 shadow-card md:p-8">
       <form role="search" aria-label="Find Sania services by city" onSubmit={(e) => e.preventDefault()} className="grid gap-4 md:grid-cols-12 md:items-end">
         <div className="md:col-span-6">
           <label htmlFor="city-q" className="mb-1.5 block text-small font-bold">
             City name
           </label>
           <div className="relative">
-            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-500" />
+            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-fg-subtle" />
             <input id="city-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. Bengaluru" autoComplete="address-level2" className={`${inputClass(false)} pl-10`} />
           </div>
         </div>
@@ -96,21 +96,21 @@ export function CitySearch({ cities }: { cities: CityOption[] }) {
           </Button>
         </div>
       </form>
-      <p className="mt-3 text-caption text-ink-600">
+      <p className="mt-3 text-caption text-fg-muted">
         Using your location is optional. It is processed only on your device to find the nearest listed city and is not sent to or stored by Sania.{" "}
-        <Link href="/privacy/location" className="font-bold text-royal underline">
+        <Link href="/privacy/location" className="font-bold text-accent underline">
           Location privacy
         </Link>
       </p>
 
       <div aria-live="polite" className="mt-4 text-small">
-        {geo.kind === "denied" && <p className="rounded-control bg-athens p-3">Location permission was not granted. You can still search by city name or state above.</p>}
-        {geo.kind === "unavailable" && <p className="rounded-control bg-athens p-3">Your location could not be determined. Please search by city name instead.</p>}
-        {geo.kind === "none-nearby" && <p className="rounded-control bg-athens p-3">There is no verified Sania location near you yet. Please send an enquiry and the team will confirm what is available.</p>}
+        {geo.kind === "denied" && <p className="rounded-control bg-surface-2 p-3">Location permission was not granted. You can still search by city name or state above.</p>}
+        {geo.kind === "unavailable" && <p className="rounded-control bg-surface-2 p-3">Your location could not be determined. Please search by city name instead.</p>}
+        {geo.kind === "none-nearby" && <p className="rounded-control bg-surface-2 p-3">There is no verified Sania location near you yet. Please send an enquiry and the team will confirm what is available.</p>}
         {found && (
           <p className="rounded-control bg-success-bg p-3">
             Nearest listed city:{" "}
-            <Link href={`/locations/${found.slug}`} className="font-bold text-royal underline">
+            <Link href={`/locations/${found.slug}`} className="font-bold text-accent underline">
               {found.city}, {found.state}
             </Link>
           </p>
@@ -125,9 +125,9 @@ export function CitySearch({ cities }: { cities: CityOption[] }) {
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((c) => (
             <li key={c.slug}>
-              <Link href={`/locations/${c.slug}`} className="block rounded-control bg-athens p-4 hover:bg-royal-50">
+              <Link href={`/locations/${c.slug}`} className="block rounded-control bg-surface-2 p-4 hover:bg-tint">
                 <span className="block font-bold">{c.city}</span>
-                <span className="text-caption text-ink-600">
+                <span className="text-caption text-fg-muted">
                   {c.state} · {c.verticalCount} verified {c.verticalCount === 1 ? "service" : "services"}
                 </span>
               </Link>
@@ -135,16 +135,16 @@ export function CitySearch({ cities }: { cities: CityOption[] }) {
           ))}
         </ul>
       ) : (
-        <div className="mt-4 rounded-control border-l-4 border-royal bg-athens p-5">
+        <div className="mt-4 rounded-control border-l-4 border-royal bg-surface-2 p-5">
           <p className="font-bold">{cities.length === 0 ? "No cities have been verified for publication yet." : `No verified Sania service is listed for “${query || state}”.`}</p>
-          <p className="mt-1 text-small text-ink-700">
+          <p className="mt-1 text-small text-fg-soft">
             This does not necessarily mean a service is unavailable — it means Sania has not yet verified and published it. Tell us where you need support and the team will confirm.
           </p>
           <div className="mt-4 flex flex-wrap gap-4 text-small font-bold">
-            <Link href="/enquiry/general" className="text-royal underline">
+            <Link href="/enquiry/general" className="text-accent underline">
               Send a general enquiry
             </Link>
-            <Link href="/enquiry/talent-solutions" className="text-royal underline">
+            <Link href="/enquiry/talent-solutions" className="text-accent underline">
               Submit a hiring requirement
             </Link>
           </div>

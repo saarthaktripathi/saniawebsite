@@ -19,7 +19,7 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
   const pageList = (
     <ul>
       <li>
-        <Link href={base} className="block rounded-control px-3 py-2.5 text-small font-semibold hover:bg-athens">
+        <Link href={base} className="block rounded-control px-3 py-2.5 text-small font-semibold hover:bg-surface-2">
           Overview
         </Link>
       </li>
@@ -30,7 +30,7 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
             <Link
               href={`${base}/${t.slug}`}
               aria-current={current ? "page" : undefined}
-              className={`block rounded-control border-l-4 px-3 py-2.5 text-small font-semibold hover:bg-athens ${current ? "bg-athens text-ink" : "border-transparent"}`}
+              className={`block rounded-control border-l-4 px-3 py-2.5 text-small font-semibold hover:bg-surface-2 ${current ? "bg-surface-2 text-fg" : "border-transparent"}`}
               style={current ? { borderColor: accent.deep } : undefined}
             >
               {t.title}
@@ -61,26 +61,26 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
       <div className="container-brand grid gap-10 py-12 md:py-16 lg:grid-cols-12">
         <aside className="lg:col-span-3" aria-label={`${meta.shortName} navigation`}>
           {/* Phones: a collapsed picker, so the page content is not pushed below a long link list. */}
-          <details className="group rounded-card bg-white shadow-card lg:hidden">
+          <details className="group rounded-card bg-surface shadow-card lg:hidden">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
               <span>
-                <span className="block text-caption font-bold uppercase tracking-[0.08em] text-ink-600">More in {meta.shortName}</span>
+                <span className="block text-caption font-bold uppercase tracking-[0.08em] text-fg-muted">More in {meta.shortName}</span>
                 <span className="block text-small font-bold">{topic.title}</span>
               </span>
               <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />
             </summary>
-            <nav aria-label={`${meta.shortName} pages`} className="border-t border-ink-100 p-2">
+            <nav aria-label={`${meta.shortName} pages`} className="border-t border-line p-2">
               {pageList}
             </nav>
           </details>
-          <nav aria-label={`${meta.shortName} pages`} className="hidden rounded-card bg-white p-4 shadow-card lg:sticky lg:top-28 lg:block">
-            <p className="px-3 pb-2 text-caption font-bold uppercase tracking-[0.08em] text-ink-600">{meta.shortName}</p>
+          <nav aria-label={`${meta.shortName} pages`} className="hidden rounded-card bg-surface p-4 shadow-card lg:sticky lg:top-28 lg:block">
+            <p className="px-3 pb-2 text-caption font-bold uppercase tracking-[0.08em] text-fg-muted">{meta.shortName}</p>
             {pageList}
           </nav>
         </aside>
 
         <article className="space-y-12 lg:col-span-9">
-          <div className="space-y-4 text-body text-ink-700">
+          <div className="space-y-4 text-body text-fg-soft">
             {topic.intro.map((p) => (
               <p key={p.slice(0, 40)}>{p}</p>
             ))}
@@ -91,7 +91,7 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
               <h2 id={`t-${slug(s.heading)}`} className="mb-4 text-h3 font-extrabold">
                 {s.heading}
               </h2>
-              {s.body && <p className="mb-4 text-body text-ink-700">{s.body}</p>}
+              {s.body && <p className="mb-4 text-body text-fg-soft">{s.body}</p>}
               {s.points && <CheckList items={s.points} />}
               {s.steps && <Steps steps={s.steps} />}
             </section>
@@ -137,7 +137,7 @@ export function TopicPage({ c, topic, title, lead }: { c: VerticalContent; topic
             <ul className="grid gap-3 md:grid-cols-2">
               {topic.related.map((r) => (
                 <li key={r.href}>
-                  <Link href={r.href} className="flex min-h-12 items-center justify-between gap-3 rounded-control bg-white px-5 py-4 font-bold shadow-card hover:text-royal">
+                  <Link href={r.href} className="flex min-h-12 items-center justify-between gap-3 rounded-control bg-surface px-5 py-4 font-bold shadow-card hover:text-accent">
                     {r.label}
                     <span aria-hidden>→</span>
                   </Link>

@@ -62,27 +62,27 @@ export default async function ConfirmationPage({ searchParams }: Props) {
     <>
       <PageHero crumbs={crumbs} eyebrow="Enquiry received" title="Thank you — your enquiry has been saved" lead="A member of the relevant team will review it and contact you." />
       <div className="container-brand py-12 md:py-16">
-        <div className="max-w-2xl rounded-card bg-white p-8 shadow-card md:p-10">
+        <div className="max-w-2xl rounded-card bg-surface p-8 shadow-card md:p-10">
           <div className="flex items-start gap-4">
             <CheckCircle2 aria-hidden className="size-8 shrink-0 text-success" />
             <div>
-              <p className="text-small font-bold uppercase tracking-[0.08em] text-ink-600">Your reference</p>
+              <p className="text-small font-bold uppercase tracking-[0.08em] text-fg-muted">Your reference</p>
               <p className="mt-1 font-mono text-h3 font-extrabold tracking-wider" aria-label={`Reference ${ref?.split("").join(" ")}`}>
                 {ref}
               </p>
               <dl className="mt-6 grid gap-3 text-small sm:grid-cols-2">
                 <div>
                   <dt className="font-bold">Enquiry type</dt>
-                  <dd className="text-ink-700">{form?.title ?? "Enquiry"}</dd>
+                  <dd className="text-fg-soft">{form?.title ?? "Enquiry"}</dd>
                 </div>
                 <div>
                   <dt className="font-bold">Received</dt>
-                  <dd className="text-ink-700">{submitted} IST</dd>
+                  <dd className="text-fg-soft">{submitted} IST</dd>
                 </div>
               </dl>
             </div>
           </div>
-          <ul className="mt-8 list-disc space-y-2 pl-5 text-small text-ink-700">
+          <ul className="mt-8 list-disc space-y-2 pl-5 text-small text-fg-soft">
             <li>Please quote this reference in any follow-up.</li>
             {form?.kind === "partner" && <li>This starts a review. It is not an approval or agreement.</li>}
             <li>Sania Job Bowl will never ask you to pay a fee to secure a job or a partnership approval through an enquiry.</li>
@@ -94,8 +94,8 @@ export default async function ConfirmationPage({ searchParams }: Props) {
             </ButtonLink>
           </div>
         </div>
-        <p className="mt-6 text-small text-ink-600">
-          Changed your mind about updates? Manage your <Link href="/privacy/choices" className="font-bold text-royal underline">communication preferences</Link>.
+        <p className="mt-6 text-small text-fg-muted">
+          Changed your mind about updates? Manage your <Link href="/privacy/choices" className="font-bold text-accent underline">communication preferences</Link>.
         </p>
       </div>
     </>

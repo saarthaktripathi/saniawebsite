@@ -24,10 +24,10 @@ export function OfficeList({ offices, base, emptyTitle, emptyBody }: { offices: 
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {offices.map((o) => (
           <li key={o.slug}>
-            <Link href={`${base}/${o.slug}`} className="block h-full rounded-card bg-white p-6 shadow-card hover:shadow-lg">
+            <Link href={`${base}/${o.slug}`} className="block h-full rounded-card bg-surface p-6 shadow-card hover:shadow-lg">
               <StatusBadge label={KIND_LABEL[o.kind] ?? o.kind} tone="neutral" />
               <span className="mt-3 block text-h4 font-bold">{o.name}</span>
-              <span className="mt-1 block text-small text-ink-600">
+              <span className="mt-1 block text-small text-fg-muted">
                 {o.city}, {o.state}
               </span>
             </Link>
@@ -44,7 +44,7 @@ export function OfficeDetail({ office, crumbs }: { office: PublicOffice; crumbs:
     <>
       <PageHero crumbs={crumbs} eyebrow={KIND_LABEL[office.kind]} title={office.name} lead={`${office.city}, ${office.state}`} />
       <div className="container-brand grid gap-6 py-12 md:grid-cols-2">
-        <section className="rounded-card bg-white p-6 shadow-card" aria-labelledby="addr">
+        <section className="rounded-card bg-surface p-6 shadow-card" aria-labelledby="addr">
           <h2 id="addr" className="text-h4 font-bold">
             Address
           </h2>
@@ -58,11 +58,11 @@ export function OfficeDetail({ office, crumbs }: { office: PublicOffice; crumbs:
               {office.city}, {office.state} {office.postalCode}
             </span>
           </address>
-          <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-small font-bold text-royal underline">
+          <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-small font-bold text-accent underline">
             Get directions<span className="sr-only"> (opens Google Maps in a new tab)</span>
           </a>
         </section>
-        <section className="rounded-card bg-white p-6 shadow-card" aria-labelledby="contact">
+        <section className="rounded-card bg-surface p-6 shadow-card" aria-labelledby="contact">
           <h2 id="contact" className="text-h4 font-bold">
             Hours and contact
           </h2>
@@ -77,7 +77,7 @@ export function OfficeDetail({ office, crumbs }: { office: PublicOffice; crumbs:
               <div>
                 <dt className="text-small font-bold">Phone</dt>
                 <dd>
-                  <a href={`tel:${office.phone.replace(/[^+\d]/g, "")}`} className="text-royal underline">
+                  <a href={`tel:${office.phone.replace(/[^+\d]/g, "")}`} className="text-accent underline">
                     {office.phone}
                   </a>
                 </dd>
@@ -87,7 +87,7 @@ export function OfficeDetail({ office, crumbs }: { office: PublicOffice; crumbs:
               <div>
                 <dt className="text-small font-bold">Email</dt>
                 <dd>
-                  <a href={`mailto:${office.email}`} className="text-royal underline">
+                  <a href={`mailto:${office.email}`} className="text-accent underline">
                     {office.email}
                   </a>
                 </dd>

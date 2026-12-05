@@ -12,7 +12,7 @@ import { ContactPanel } from "@/components/verticals/contact-panel";
 
 function Wrap({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="bg-white py-12 md:py-16">
+    <section aria-label={title} className="bg-surface py-12 md:py-16">
       <div className="container-brand">
         <h2 className="mb-6 text-h3 font-extrabold md:text-[2rem]">{title}</h2>
         {children}

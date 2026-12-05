@@ -45,13 +45,13 @@ export function SearchBox({ index }: { index: SearchEntry[] }) {
 
   return (
     <div>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-4 rounded-card bg-white p-6 shadow-card md:grid-cols-12 md:items-end md:p-8">
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-4 rounded-card bg-surface p-6 shadow-card md:grid-cols-12 md:items-end md:p-8">
         <div className="md:col-span-8">
           <label htmlFor="site-search" className="mb-1.5 block text-small font-bold">
             Search services, guides and FAQs
           </label>
           <div className="relative">
-            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-500" />
+            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-fg-subtle" />
             <input id="site-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. payroll, internships, franchise" className={`${inputClass(false)} pl-10`} />
           </div>
         </div>
@@ -66,30 +66,30 @@ export function SearchBox({ index }: { index: SearchEntry[] }) {
           </select>
         </div>
       </form>
-      <p role="status" aria-live="polite" className="mt-6 text-small font-bold text-ink-700">
+      <p role="status" aria-live="polite" className="mt-6 text-small font-bold text-fg-soft">
         {q.trim().length > 1 ? `${results.length} result${results.length === 1 ? "" : "s"}` : "Type at least two characters to search."}
       </p>
       <ul className="mt-4 space-y-3">
         {results.map((r) => (
           <li key={`${r.href}-${r.title}`}>
-            <Link href={r.href} className="block rounded-card bg-white p-5 shadow-card hover:shadow-lg">
+            <Link href={r.href} className="block rounded-card bg-surface p-5 shadow-card hover:shadow-lg">
               <Badge tone="info">{r.type}</Badge>
               <span className="mt-2 block text-h4 font-bold">{r.title}</span>
-              <span className="mt-1 block text-small text-ink-600">{r.text.slice(0, 180)}</span>
+              <span className="mt-1 block text-small text-fg-muted">{r.text.slice(0, 180)}</span>
             </Link>
           </li>
         ))}
       </ul>
       {q.trim().length > 1 && results.length === 0 && (
-        <div className="mt-4 rounded-card bg-white p-6 shadow-card">
+        <div className="mt-4 rounded-card bg-surface p-6 shadow-card">
           <p className="font-bold">No matching pages.</p>
-          <p className="mt-1 text-small text-ink-700">
+          <p className="mt-1 text-small text-fg-soft">
             Try a different word, use the{" "}
-            <Link href="/find-your-sania-solution" className="font-bold text-royal underline">
+            <Link href="/find-your-sania-solution" className="font-bold text-accent underline">
               solution finder
             </Link>
             , or{" "}
-            <Link href="/enquiry/general" className="font-bold text-royal underline">
+            <Link href="/enquiry/general" className="font-bold text-accent underline">
               send a general enquiry
             </Link>
             .

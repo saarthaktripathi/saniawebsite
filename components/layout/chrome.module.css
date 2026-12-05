@@ -1,0 +1,139 @@
+/*
+ * Header and footer motion. Transform, opacity and background-position only; the global
+ * reduced-motion rule (globals.css) collapses every animation and transition here to its end state.
+ */
+
+/* Nav word: a brand-gradient underline that draws on hover, on open and on the current section. */
+.navUnderline {
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #adb4e6, #19b194, #b7d437, #ed5735, #adb4e6);
+  background-size: 200% 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.navItem:hover .navUnderline,
+.navItem[data-open="true"] .navUnderline,
+.navItem[data-active="true"] .navUnderline {
+  transform: scaleX(1);
+  animation: shimmer 3.2s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Dropdown panel: hidden is visibility (out of the tab order and accessibility tree), so it can fade. */
+.panel {
+  transform-origin: top center;
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 220ms;
+}
+.panel[data-open="false"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  pointer-events: none;
+}
+.panel[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.panel[data-open="true"] .stagger > * {
+  animation: itemIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms + 40ms);
+}
+@keyframes itemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Mobile menu: slides in from the right, its sections arrive one after another. */
+.sheet[open] {
+  animation: sheetIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sheet[open] .stagger > * {
+  animation: itemIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+}
+.sheet::backdrop {
+  background: rgb(3 0 21 / 0.7);
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* Footer links: an underline that draws left to right. */
+.footLink {
+  background-image: linear-gradient(90deg, #adb4e6, #19b194);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms;
+}
+.footLink:hover,
+.footLink:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Footer statement: rises out of its mask as it scrolls into view, where scroll timelines exist. */
+@supports (animation-timeline: view()) {
+  .statement {
+    animation: statementIn linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 35%;
+  }
+}
+/* No opacity: the text keeps full contrast at every frame. */
+@keyframes statementIn {
+  from {
+    transform: translateY(32px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-0.2em);
+  }
+}
+
+/* A slow light that travels round the footer panel's edge. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle, 0deg), transparent 0deg, rgb(173 180 230 / 0.55) 40deg, transparent 90deg, transparent 360deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin 9s linear infinite;
+  pointer-events: none;
+}
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spin {
+  to {
+    --angle: 360deg;
+  }
+}

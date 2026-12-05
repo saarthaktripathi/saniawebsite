@@ -26,14 +26,14 @@ export function ContactPanel({
   primary: { label: string; href: string };
 }) {
   return (
-    <section aria-labelledby="contact-panel-heading" className="bg-white py-14 md:py-20">
+    <section aria-labelledby="contact-panel-heading" className="bg-surface py-14 md:py-20">
       <div className="container-brand grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="mb-3 text-caption font-bold uppercase tracking-[0.08em] text-royal">Contact</p>
+          <p className="mb-3 text-caption font-bold uppercase tracking-[0.08em] text-accent">Contact</p>
           <h2 id="contact-panel-heading" className="text-h3 font-extrabold md:text-h2">
             {title}
           </h2>
-          <p className="mt-4 text-body text-ink-600">
+          <p className="mt-4 text-body text-fg-muted">
             The fastest way to reach the right team is the secure enquiry form. Every submission receives a reference number and is reviewed by a person.
           </p>
           <ButtonLink href={primary.href} size="lg" className="mt-6">
@@ -46,26 +46,26 @@ export function ContactPanel({
               {contacts.map((c) => {
                 const href = hrefFor(c);
                 return (
-                  <li key={c.id} className="rounded-card bg-athens p-5">
-                    <p className="text-caption font-bold uppercase tracking-[0.06em] text-ink-600">
+                  <li key={c.id} className="rounded-card bg-surface-2 p-5">
+                    <p className="text-caption font-bold uppercase tracking-[0.06em] text-fg-muted">
                       {CHANNEL_LABEL[c.channel]} · {c.label}
                     </p>
                     {href ? (
-                      <a href={href} className="mt-1 block break-words text-body font-bold text-royal underline underline-offset-4" {...(c.channel === "WHATSAPP" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      <a href={href} className="mt-1 block break-words text-body font-bold text-accent underline underline-offset-4" {...(c.channel === "WHATSAPP" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                         {c.value}
                       </a>
                     ) : (
                       <p className="mt-1 font-bold">{c.value}</p>
                     )}
-                    {c.hours && <p className="mt-1 text-caption text-ink-600">{c.hours}</p>}
-                    {c.coverage && <p className="text-caption text-ink-600">Coverage: {c.coverage}</p>}
+                    {c.hours && <p className="mt-1 text-caption text-fg-muted">{c.hours}</p>}
+                    {c.coverage && <p className="text-caption text-fg-muted">Coverage: {c.coverage}</p>}
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <div className="rounded-card bg-athens p-6 text-small text-ink-700 md:text-body">
-              <p className="font-bold text-ink">Direct phone and email contacts are being verified.</p>
+            <div className="rounded-card bg-surface-2 p-6 text-small text-fg-soft md:text-body">
+              <p className="font-bold text-fg">Direct phone and email contacts are being verified.</p>
               <p className="mt-2">
                 Sania publishes department phone numbers and email addresses only after they have been tested and are staffed. Until then, please use the enquiry form — it reaches the
                 responsible team directly.
@@ -78,7 +78,7 @@ export function ContactPanel({
               <ul className="mt-2 flex flex-wrap gap-3">
                 {social.map((s) => (
                   <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-small font-bold text-royal underline underline-offset-4">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-small font-bold text-accent underline underline-offset-4">
                       {s.label}
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>

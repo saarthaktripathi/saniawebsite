@@ -169,7 +169,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
         valid={f.type !== "select" && ok(name, `details.${f.name}`)}
         aside={
           f.type === "textarea" && f.maxLength ? (
-            <span aria-hidden className={`text-caption tabular-nums transition-colors ${length > f.maxLength * 0.9 ? "font-bold text-danger" : "text-ink-500"}`}>
+            <span aria-hidden className={`text-caption tabular-nums transition-colors ${length > f.maxLength * 0.9 ? "font-bold text-danger" : "text-fg-subtle"}`}>
               {length}/{f.maxLength}
             </span>
           ) : undefined
@@ -208,20 +208,20 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
       noValidate
       onSubmit={onSubmit}
       aria-labelledby="enquiry-form-title"
-      className="rounded-card bg-white p-5 shadow-card sm:p-6 md:p-10"
+      className="rounded-card bg-surface p-5 shadow-card sm:p-6 md:p-10"
       style={{ "--accent": accent.deep, "--accent-ring": `color-mix(in srgb, ${accent.base} 22%, transparent)` } as React.CSSProperties}
     >
       <h2 id="enquiry-form-title" className="text-h3 font-extrabold">
         {form.title}
       </h2>
-      <p className="mt-2 text-small text-ink-600">
+      <p className="mt-2 text-small text-fg-muted">
         Fields marked <span aria-hidden>*</span>
         <span className="sr-only">with an asterisk</span> are required.
       </p>
 
       {/* Progress rail: one segment per part, filling as required fields pass their checks. */}
-      <div className="sticky top-16 z-10 -mx-5 mt-6 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-[72px] md:-mx-10 md:px-10">
-        <div className="flex items-center justify-between text-caption font-bold text-ink-600">
+      <div className="sticky top-16 z-10 -mx-5 mt-6 bg-surface/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-[72px] md:-mx-10 md:px-10">
+        <div className="flex items-center justify-between text-caption font-bold text-fg-muted">
           <span>
             {doneAll === totalAll ? "Ready to send" : `${doneAll} of ${totalAll} required answers`}
           </span>
@@ -234,13 +234,13 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
             const frac = p.total ? p.done / p.total : 1;
             return (
               <li key={p.label}>
-                <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-athens">
+                <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-surface-2">
                   <span
                     className="block h-full origin-left rounded-full transition-transform duration-500 ease-out"
                     style={{ transform: `scaleX(${frac})`, backgroundColor: frac === 1 ? "var(--color-success)" : accent.base }}
                   />
                 </span>
-                <span className={`mt-1.5 block text-caption transition-colors ${frac === 1 ? "font-bold text-success" : "text-ink-600"}`}>
+                <span className={`mt-1.5 block text-caption transition-colors ${frac === 1 ? "font-bold text-success" : "text-fg-muted"}`}>
                   {p.label}
                   <span className="sr-only">: {frac === 1 ? "complete" : `${p.done} of ${p.total} done`}</span>
                 </span>
@@ -307,7 +307,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
         <input id="f-website-confirm" name="website_confirm" tabIndex={-1} autoComplete="off" value={values.website_confirm ?? ""} onChange={(e) => set("website_confirm", e.target.value)} />
       </div>
 
-      <Part n={3} title="Confirm and send" complete={notice} className="bg-athens/60">
+      <Part n={3} title="Confirm and send" complete={notice} className="bg-surface-2/60">
         <div className="mt-2 space-y-4">
           <div className="flex gap-3">
             <Checkbox
@@ -321,7 +321,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
             <div>
               <label htmlFor="f-notice" className="text-small">
                 I have read the{" "}
-                <Link href={notice_.href} target="_blank" className="font-bold text-royal underline">
+                <Link href={notice_.href} target="_blank" className="font-bold text-accent underline">
                   {notice_.label}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </Link>{" "}
@@ -338,7 +338,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
             <Checkbox id="f-marketing" checked={marketing} onChange={setMarketing} />
             <label htmlFor="f-marketing" className="text-small">
               Optional: I would like to receive occasional updates about Sania services by email. You can withdraw this at any time on the{" "}
-              <Link href="/privacy/choices" className="font-bold text-royal underline">
+              <Link href="/privacy/choices" className="font-bold text-accent underline">
                 communication preferences
               </Link>{" "}
               page.
@@ -372,7 +372,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
             </>
           )}
         </Button>
-        <p className="text-caption text-ink-600" aria-live="polite">
+        <p className="text-caption text-fg-muted" aria-live="polite">
           {status.kind === "submitting"
             ? "Saving your enquiry securely…"
             : status.kind === "saved"
@@ -410,7 +410,7 @@ function Checkbox({
         required={required}
         aria-invalid={invalid ? true : undefined}
         aria-describedby={describedBy}
-        className={`peer size-6 cursor-pointer appearance-none rounded-[6px] border-2 bg-white transition-[background-color,border-color,transform] duration-150 checked:border-royal checked:bg-royal hover:border-royal active:scale-90 ${invalid ? "border-danger field-shake" : "border-ink-400"}`}
+        className={`peer size-6 cursor-pointer appearance-none rounded-[6px] border-2 bg-surface transition-[background-color,border-color,transform] duration-150 checked:border-royal checked:bg-royal hover:border-royal active:scale-90 ${invalid ? "border-danger field-shake" : "border-line-input"}`}
       />
       <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute size-4 text-white opacity-0 peer-checked:opacity-100 peer-checked:[&_path]:animate-[tick-draw_260ms_var(--ease)_both]" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 12.5l4.5 4.5L19 7.5" strokeDasharray="24" />
@@ -422,11 +422,11 @@ function Checkbox({
 /** A section card: its number turns into a drawn tick once every required field in it passes. */
 function Part({ n, title, complete, children, className = "" }: { n: number; title: string; complete: boolean; children: ReactNode; className?: string }) {
   return (
-    <fieldset className={`mt-6 rounded-card border-2 border-ink-100 p-5 transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_4px_var(--accent-ring)] md:p-6 ${className}`}>
+    <fieldset className={`mt-6 rounded-card border-2 border-line p-5 transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_4px_var(--accent-ring)] md:p-6 ${className}`}>
       <legend className="flex items-center gap-3 px-2 text-h4 font-bold">
         <span
           aria-hidden
-          className={`grid size-8 place-items-center rounded-full text-small font-extrabold transition-colors duration-300 ${complete ? "bg-success text-white" : "bg-athens text-ink-700"}`}
+          className={`grid size-8 place-items-center rounded-full text-small font-extrabold transition-colors duration-300 ${complete ? "bg-success text-white" : "bg-surface-2 text-fg-soft"}`}
         >
           {complete ? (
             <svg viewBox="0 0 24 24" className="tick-draw size-4" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">

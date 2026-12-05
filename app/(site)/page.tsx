@@ -48,10 +48,10 @@ export default async function HomePage() {
         platformCount={platforms.length}
         hero={
           <section aria-labelledby="hero-heading" className="hero-enter py-8 md:py-14 lg:py-16">
-            <p className="mb-5 text-caption font-bold uppercase tracking-[0.08em] text-royal">Integrated Workforce &amp; Employment Solutions</p>
-            <EnterHeading id="hero-heading" text={override.title || messaging.positioning} />
-            <p className="mt-6 max-w-2xl text-body text-ink-600 md:text-lead">{override.lead || messaging.overview}</p>
-            <p className="mt-4 text-small font-bold text-ink-700">{messaging.pillars}</p>
+            <p className="mb-5 text-caption font-bold uppercase tracking-[0.08em] text-accent">Integrated Workforce &amp; Employment Solutions</p>
+            <EnterHeading id="hero-heading" text={override.title || messaging.positioning} accentFrom="." className="text-[clamp(2.6rem,1.7rem+3.2vw,4.25rem)] font-extrabold leading-[1] tracking-[-0.035em]" />
+            <p className="mt-6 max-w-2xl text-body text-fg-muted md:text-lead">{override.lead || messaging.overview}</p>
+            <p className="mt-4 text-small font-bold text-fg-soft">{messaging.pillars}</p>
             <div className="mt-8 flex flex-wrap gap-3 max-sm:*:w-full">
               <ButtonLink href="/verticals" size="lg">
                 Explore Our Services
@@ -60,14 +60,14 @@ export default async function HomePage() {
                 Submit a Hiring Requirement
               </ButtonLink>
             </div>
-            <a href="#verticals" className="mt-10 hidden items-center gap-2 text-small font-bold text-ink-600 transition-colors hover:text-ink lg:inline-flex">
+            <a href="#verticals" className="mt-10 hidden items-center gap-2 text-small font-bold text-fg-muted transition-colors hover:text-fg lg:inline-flex">
               <ArrowDown aria-hidden className="size-4" /> Scroll through the ecosystem
             </a>
           </section>
         }
       >
-        <JourneyChapter id="verticals" stage={1} eyebrow={messaging.ecosystem} title="Seven specialized verticals" intro="Each vertical focuses on one part of the employment journey. Together they work as one connected ecosystem.">
-          <ul className="divide-y divide-ink-100 border-y border-ink-100" data-reveal="stagger">
+        <JourneyChapter id="verticals" stage={1} accent={VERTICAL_ORDER.map((k) => verticalAccents[k].base)} eyebrow={messaging.ecosystem} title="Seven specialized verticals" intro="Each vertical focuses on one part of the employment journey. Together they work as one connected ecosystem.">
+          <ul className="divide-y divide-line border-y border-line" data-reveal="stagger">
             {VERTICAL_ORDER.map((k, i) => (
               <li key={k} data-node={`v:${i}`}>
                 <Link
@@ -78,10 +78,10 @@ export default async function HomePage() {
                   <span aria-hidden className="size-4 shrink-0 rounded-full transition-transform duration-150 group-hover:scale-125" style={{ backgroundColor: verticalAccents[k].base }} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-body font-bold">{verticals[k].name}</span>
-                    <span className="block text-small text-ink-600">{verticals[k].coreOffer}</span>
-                    <span className="mt-1 block text-caption text-ink-500">{verticals[k].statusLabel}</span>
+                    <span className="block text-small text-fg-muted">{verticals[k].coreOffer}</span>
+                    <span className="mt-1 block text-caption text-fg-subtle">{verticals[k].statusLabel}</span>
                   </span>
-                  <ArrowRight aria-hidden className="size-5 shrink-0 text-ink-400 transition duration-150 group-hover:translate-x-[3px] group-hover:text-ink" />
+                  <ArrowRight aria-hidden className="size-5 shrink-0 text-fg-faint transition duration-150 group-hover:translate-x-[3px] group-hover:text-fg" />
                 </Link>
               </li>
             ))}
@@ -97,7 +97,7 @@ export default async function HomePage() {
           </div>
         </JourneyChapter>
 
-        <JourneyChapter id="platforms" stage={2} eyebrow="Digital ecosystem" title="Four platforms in development" intro="Platform status is shown as it truly is. Sign-in links appear only once a platform is released and verified.">
+        <JourneyChapter id="platforms" stage={2} accent={["#868FDA", "#3A4AC0", "#ADB4E6"]} eyebrow="Digital ecosystem" title="Four platforms in development" intro="Platform status is shown as it truly is. Sign-in links appear only once a platform is released and verified.">
           <ul className="grid gap-3 sm:grid-cols-2" data-reveal="stagger">
             {platforms.map((p, j) => (
               <li key={p.key} data-node={`p:${j}`}>
@@ -107,18 +107,18 @@ export default async function HomePage() {
           </ul>
         </JourneyChapter>
 
-        <JourneyChapter id="ecosystem" stage={3} eyebrow="How it connects" title="One company. One connected ecosystem." intro={messaging.workThatWorksLead}>
+        <JourneyChapter id="ecosystem" stage={3} accent={["#19B194", "#ADB4E6", "#4CE6C8"]} eyebrow="How it connects" title="One company. One connected ecosystem." intro={messaging.workThatWorksLead}>
           <ol className="space-y-3" aria-label="Sania ecosystem structure" data-reveal="stagger">
             <li className="rounded-card bg-royal px-6 py-5 text-white">
               <p className="text-caption font-bold uppercase tracking-[0.08em] text-royal-200">Parent company</p>
               <p className="text-h4 font-extrabold text-white">Sania Job Bowl Pvt. Ltd.</p>
             </li>
-            <li className="rounded-card bg-athens px-6 py-5">
+            <li className="rounded-card bg-surface-2 px-6 py-5">
               <p className="text-small font-bold">Seven specialized business verticals</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {VERTICAL_ORDER.map((k) => (
                   <li key={k}>
-                    <Link href={`/verticals/${k}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-3.5 text-caption font-bold ring-1 ring-ink-100 transition-colors hover:bg-royal-50">
+                    <Link href={`/verticals/${k}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-3.5 text-caption font-bold ring-1 ring-line transition-colors hover:bg-tint">
                       <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: verticalAccents[k].base }} />
                       {verticals[k].shortName}
                     </Link>
@@ -126,20 +126,20 @@ export default async function HomePage() {
                 ))}
               </ul>
             </li>
-            <li className="rounded-card bg-athens px-6 py-5">
+            <li className="rounded-card bg-surface-2 px-6 py-5">
               <p className="text-small font-bold">Four digital platforms</p>
-              <p className="mt-1 text-small text-ink-600">{platforms.map((p) => `${p.name.replace("Sania ", "")} (${platformStatusLabel[p.status]})`).join(" · ")}</p>
+              <p className="mt-1 text-small text-fg-muted">{platforms.map((p) => `${p.name.replace("Sania ", "")} (${platformStatusLabel[p.status]})`).join(" · ")}</p>
             </li>
-            <li className="rounded-card border-2 border-dashed border-ink-200 px-6 py-5">
+            <li className="rounded-card border-2 border-dashed border-line-strong px-6 py-5">
               <p className="text-small font-bold">Secure internal operations</p>
-              <p className="text-caption text-ink-600">One enquiry system, department routing, consent records and access controls shared by every vertical.</p>
+              <p className="text-caption text-fg-muted">One enquiry system, department routing, consent records and access controls shared by every vertical.</p>
             </li>
           </ol>
         </JourneyChapter>
       </EcosystemJourney>
 
       {/* 4. Stakeholder discovery selector */}
-      <Section id="audiences" tone="default" eyebrow="Find your path" title="I am a…" intro="Choose who you are to see the services, programs and next steps most relevant to you.">
+      <Section id="audiences" tone="default" accent={["#19B194", "#868FDA"]} eyebrow="Find your path" title="I am a…" intro="Choose who you are to see the services, programs and next steps most relevant to you.">
         <StakeholderSelector
           platforms={platforms.map((p) => ({
             key: p.key,
@@ -152,16 +152,16 @@ export default async function HomePage() {
       </Section>
 
       {/* 7. How Sania works */}
-      <Section id="how" tone="royal" eyebrow="How Sania works" title="From first enquiry to connected delivery">
+      <Section id="how" tone="royal" accent={["#ADB4E6", "#B7D437"]} eyebrow="How Sania works" title="From first enquiry to connected delivery">
         <StepsTimeline steps={HOW_IT_WORKS} />
       </Section>
 
       {/* 8. Industries and workforce solutions */}
-      <Section id="industries" tone="white" eyebrow="Industries and workforce solutions" title="Workforce support across sectors" intro="Sector coverage is confirmed for each requirement during consultation.">
+      <Section id="industries" tone="white" accent={["#B7D437", "#1EAE59"]} eyebrow="Industries and workforce solutions" title="Workforce support across sectors" intro="Sector coverage is confirmed for each requirement during consultation.">
         <div className="grid gap-8 lg:grid-cols-12">
           <ul className="flex flex-wrap content-start gap-3 lg:col-span-7">
             {sectors.map((s) => (
-              <li key={s} className="rounded-full bg-athens px-4 py-2 text-small font-semibold">
+              <li key={s} className="rounded-full bg-surface-2 px-4 py-2 text-small font-semibold">
                 {s}
               </li>
             ))}
@@ -172,7 +172,7 @@ export default async function HomePage() {
               { k: "one-day-hiring" as const, t: "Flexible, event and recurring staffing" },
               { k: "payroll-solutions" as const, t: "Payroll and workforce administration" },
             ].map(({ k, t }) => (
-              <Link key={k} href={`/verticals/${k}`} className="flex items-center justify-between rounded-control bg-athens p-4 font-bold hover:bg-royal-50">
+              <Link key={k} href={`/verticals/${k}`} className="flex items-center justify-between rounded-control bg-surface-2 p-4 font-bold hover:bg-tint">
                 {t}
                 <span aria-hidden>→</span>
               </Link>
@@ -182,18 +182,18 @@ export default async function HomePage() {
       </Section>
 
       {/* 10. Partnership opportunities */}
-      <Section id="partnerships" tone="white" eyebrow="Partnership opportunities" title="Grow with Sania" intro="Seven partnership routes, each with clear qualification, due diligence and a written agreement. Applying is never the same as approval.">
+      <Section id="partnerships" tone="default" accent={["#ED5735", "#5358A6"]} eyebrow="Partnership opportunities" title="Grow with Sania" intro="Seven partnership routes, each with clear qualification, due diligence and a written agreement. Applying is never the same as approval.">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PARTNERSHIP_ORDER.map((k) => (
             <li key={k}>
-              <Link href={`/partnerships/${k}`} className="flex h-full flex-col rounded-control bg-athens p-5 hover:bg-royal-50">
+              <Link href={`/partnerships/${k}`} className="flex h-full flex-col rounded-control bg-surface-2 p-5 hover:bg-tint">
                 <span className="font-bold">{partnershipsMeta[k].name}</span>
-                <span className="mt-1 text-caption text-ink-600">{partnershipsMeta[k].summary}</span>
+                <span className="mt-1 text-caption text-fg-muted">{partnershipsMeta[k].summary}</span>
               </Link>
             </li>
           ))}
           <li>
-            <Link href="/partnerships" className="flex h-full items-center justify-center rounded-control bg-ink p-5 font-bold text-white hover:bg-ink-700">
+            <Link href="/partnerships" className="flex h-full items-center justify-center rounded-control bg-royal p-5 font-bold text-white transition-[background-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-royal-700 hover:shadow-lift">
               Explore partnerships →
             </Link>
           </li>
@@ -201,16 +201,16 @@ export default async function HomePage() {
       </Section>
 
       {/* 11. Verified service coverage */}
-      <Section id="coverage" tone="default" eyebrow="Service coverage" title="Verified locations only">
+      <Section id="coverage" tone="white" accent={["#19B194", "#4CE6C8"]} eyebrow="Service coverage" title="Verified locations only">
         <Card className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
             {cities.length > 0 ? (
-              <p className="text-body text-ink-700">
+              <p className="text-body text-fg-soft">
                 Sania services are currently verified in <strong>{cities.length}</strong> {cities.length === 1 ? "city" : "cities"}:{" "}
                 {cities.map((c) => c.city).join(", ")}. Availability differs by vertical.
               </p>
             ) : (
-              <p className="text-body text-ink-700">
+              <p className="text-body text-fg-soft">
                 Service coverage is being verified city by city. Sania lists a location only after its services, offices or partner hubs have been confirmed — tell us where you need
                 support and the team will confirm availability.
               </p>
@@ -223,19 +223,19 @@ export default async function HomePage() {
       </Section>
 
       {/* 12. Corporate trust and information */}
-      <Section id="trust" tone="white" eyebrow="About Sania Job Bowl" title={messaging.tagline}>
+      <Section id="trust" tone="default" accent={["#868FDA", "#ADB4E6"]} eyebrow="About Sania Job Bowl" title={messaging.tagline}>
         <div className="grid gap-4 lg:grid-cols-3">
-          <Card className="bg-athens shadow-none">
+          <Card className="bg-surface-2 shadow-none">
             <h3 className="text-h4 font-bold">Our mission</h3>
-            <p className="mt-2 text-small text-ink-700 md:text-body">{messaging.mission}</p>
+            <p className="mt-2 text-small text-fg-soft md:text-body">{messaging.mission}</p>
           </Card>
-          <Card className="bg-athens shadow-none">
+          <Card className="bg-surface-2 shadow-none">
             <h3 className="text-h4 font-bold">Our vision</h3>
-            <p className="mt-2 text-small text-ink-700 md:text-body">{messaging.vision}</p>
+            <p className="mt-2 text-small text-fg-soft md:text-body">{messaging.vision}</p>
           </Card>
-          <Card className="bg-athens shadow-none">
+          <Card className="bg-surface-2 shadow-none">
             <h3 className="text-h4 font-bold">Our commitments</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-small text-ink-700">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-small text-fg-soft">
               <li>No job or partnership is ever “guaranteed” for a fee.</li>
               <li>We publish only verified contacts, offices and claims.</li>
               <li>Your enquiry data is used only to respond to you.</li>
@@ -243,16 +243,16 @@ export default async function HomePage() {
           </Card>
         </div>
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-small font-bold">
-          <Link href="/about" className="text-royal underline underline-offset-4">
+          <Link href="/about" className="text-accent underline underline-offset-4">
             About Sania
           </Link>
-          <Link href="/corporate-information" className="text-royal underline underline-offset-4">
+          <Link href="/corporate-information" className="text-accent underline underline-offset-4">
             Corporate information
           </Link>
-          <Link href="/leadership" className="text-royal underline underline-offset-4">
+          <Link href="/leadership" className="text-accent underline underline-offset-4">
             Leadership
           </Link>
-          <Link href="/privacy-policy" className="text-royal underline underline-offset-4">
+          <Link href="/privacy-policy" className="text-accent underline underline-offset-4">
             Privacy
           </Link>
         </div>
@@ -260,7 +260,7 @@ export default async function HomePage() {
 
       {/* 13. Insights — only shown when editor-approved articles exist (DEV-034) */}
       {posts.length > 0 && (
-        <Section id="insights" tone="default" eyebrow="Insights and updates" title="Latest from Sania">
+        <Section id="insights" tone="white" accent={["#5358A6", "#ED5735"]} eyebrow="Insights and updates" title="Latest from Sania">
           <ul className="grid gap-4 md:grid-cols-3">
             {posts.map((p) => (
               <li key={p.slug}>
@@ -272,9 +272,10 @@ export default async function HomePage() {
       )}
 
       {/* 14. Contact and enquiry */}
-      <section aria-labelledby="contact-heading" className="bg-athens py-14 md:py-20">
+      <section aria-labelledby="contact-heading" data-accent="#3A4AC0,#ADB4E6,#19B194" className="py-14 md:py-20">
         <div className="container-brand">
-          <div className="rounded-card bg-ink px-6 py-10 text-white md:px-12 md:py-14">
+          <div className="relative isolate overflow-hidden rounded-card bg-[linear-gradient(135deg,var(--color-royal)_0%,var(--color-royal-800)_60%,#0B0E23_100%)] px-6 py-10 text-white shadow-[0_30px_80px_-30px_color-mix(in_srgb,#3a4ac0_80%,transparent)] ring-1 ring-white/10 md:px-12 md:py-14">
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,#19b194_45%,transparent),transparent_65%)] blur-2xl" />
             <h2 id="contact-heading" className="text-h3 font-extrabold text-white md:text-h2">
               Let’s talk about what you need
             </h2>

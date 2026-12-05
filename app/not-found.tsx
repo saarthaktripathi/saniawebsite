@@ -10,11 +10,11 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="bg-athens">
+      <main id="main" className="bg-surface-2">
         <div className="container-brand py-20 md:py-28">
-          <p className="text-caption font-bold uppercase tracking-[0.08em] text-royal">Error 404</p>
+          <p className="text-caption font-bold uppercase tracking-[0.08em] text-accent">Error 404</p>
           <h1 className="mt-3 text-h1">We could not find that page</h1>
-          <p className="mt-6 max-w-2xl text-body text-ink-600 md:text-lead">The page may have moved, or the address may be mistyped. These links can help you find what you need.</p>
+          <p className="mt-6 max-w-2xl text-body text-fg-muted md:text-lead">The page may have moved, or the address may be mistyped. These links can help you find what you need.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/" className={buttonClass("primary", "lg")}>
               Go to the homepage
@@ -33,7 +33,7 @@ export default function NotFound() {
               ] as const
             ).map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="block rounded-card bg-white p-5 font-bold shadow-card hover:text-royal">
+                <Link href={href} className="block rounded-card bg-surface p-5 font-bold shadow-card hover:text-accent">
                   {label} →
                 </Link>
               </li>

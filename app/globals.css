@@ -85,7 +85,34 @@
   --breakpoint-md: 48rem; /* tablet grid (8 col) */
   --breakpoint-lg: 64rem; /* desktop grid (12 col) */
 
-  --shadow-card: 0 1px 2px rgb(3 0 21 / 0.06), 0 8px 24px rgb(3 0 21 / 0.06);
+}
+
+/*
+ * Semantic neutrals. Each resolves through a variable so one class reads right on both themes:
+ * :root holds the light values (identical to the classes they replaced, so the admin console stays
+ * light) and .theme-night, set by the public site layout, holds the dark ones. Dark values are
+ * brand tones only, made translucent with color-mix so the flow-field background shows through.
+ */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-field: var(--field);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-faint: var(--fg-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-input: var(--line-input);
+  --color-accent: var(--accent);
+  --color-tint: var(--tint);
+  --color-btn: var(--btn);
+  --color-btn-fg: var(--btn-fg);
+  --color-btn-hover: var(--btn-hover);
+  --color-fg-inverse: var(--fg-inverse);
+  --shadow-card: var(--card-shadow);
+  --shadow-lift: var(--lift-shadow);
 }
 
 @layer base {
@@ -93,6 +120,62 @@
     color-scheme: light;
     --gutter: 16px;
     --margin: 16px;
+
+    --surface: #ffffff;
+    --surface-2: #f0f0f2;
+    --field: #ffffff;
+    --fg: #030015;
+    --fg-soft: #353344;
+    --fg-muted: #4f4d5b;
+    --fg-subtle: #686673;
+    --fg-faint: #81808a;
+    --line: #cdccd0;
+    --line-strong: #b3b3b9;
+    --line-input: #81808a;
+    --accent: #2e3a97;
+    --tint: #fbfbfe;
+    --btn: #030015;
+    --btn-fg: #ffffff;
+    --btn-hover: #353344;
+    --fg-inverse: #ffffff;
+    --card-shadow: 0 1px 2px rgb(3 0 21 / 0.06), 0 8px 24px rgb(3 0 21 / 0.06);
+    --lift-shadow: 0 2px 4px rgb(3 0 21 / 0.1), 0 14px 28px -8px rgb(3 0 21 / 0.35);
+    --focus: #3a4ac0;
+  }
+  /* The public site: dark, translucent surfaces over the flow-field background. */
+  .theme-night {
+    color-scheme: dark;
+    --surface: color-mix(in srgb, #171d4a 72%, transparent);
+    --surface-2: color-mix(in srgb, #0b0e23 74%, transparent);
+    --field: color-mix(in srgb, #0b0e23 90%, transparent);
+    --fg: #f0f0f2;
+    --fg-soft: #cdccd0;
+    --fg-muted: #b3b3b9;
+    --fg-subtle: #9a99a1;
+    --fg-faint: #81808a;
+    --line: color-mix(in srgb, #ffffff 12%, transparent);
+    --line-strong: color-mix(in srgb, #ffffff 22%, transparent);
+    --line-input: color-mix(in srgb, #ffffff 34%, transparent);
+    --accent: #adb4e6;
+    --tint: color-mix(in srgb, #adb4e6 14%, transparent);
+    --btn: #3a4ac0;
+    --btn-fg: #ffffff;
+    --btn-hover: #2e3a97;
+    --fg-inverse: #030015;
+    --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -12px rgb(0 0 0 / 0.6);
+    --lift-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 36px -10px color-mix(in srgb, #3a4ac0 70%, transparent), 0 6px 14px -6px rgb(0 0 0 / 0.7);
+    --focus: #adb4e6;
+    /* Status colours: tinted dark panels with light, AA-safe text (brand tones). */
+    --color-success: #51e18b;
+    --color-success-bg: color-mix(in srgb, #1eae59 18%, transparent);
+    --color-warning: #c6dd5f;
+    --color-warning-bg: color-mix(in srgb, #97b026 22%, transparent);
+    --color-danger: #f17e64;
+    --color-danger-bg: color-mix(in srgb, #dc3914 18%, transparent);
+    --color-info: #adb4e6;
+    --color-info-bg: color-mix(in srgb, #adb4e6 14%, transparent);
+    background-color: var(--color-ink);
+    color: var(--fg);
   }
   @media (width >= 48rem) {
     :root {
@@ -116,7 +199,7 @@
     overflow-x: clip;
   }
   h1, h2, h3, h4 {
-    @apply text-ink;
+    color: var(--fg);
     text-wrap: balance;
   }
   p {
@@ -126,7 +209,7 @@
     text-underline-offset: 0.2em;
   }
   :focus-visible {
-    outline: 3px solid var(--color-royal-500);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -251,6 +334,14 @@ html.reveal-on header[data-reveal] > :nth-child(3) { transition-delay: 160ms; }
 html.reveal-on header[data-reveal]:not(.is-in) > * {
   clip-path: inset(-0.3em -0.3em 100% -0.3em);
   transform: translateY(16px);
+}
+
+/* Brand gradient for display words (Sapphire 200 into Mountain Meadow). */
+.text-gradient {
+  background: linear-gradient(100deg, #adb4e6 0%, #79ecd6 55%, #d5e689 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Linked cards lift 2px on hover (taste-skill hover layer). */
