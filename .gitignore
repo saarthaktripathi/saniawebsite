@@ -13,3 +13,6 @@ playwright-report/
 test-results/
 /lib/generated/
 .idea/workspace.xml
+
+# Claude Code skill links: machine-local Windows junctions into .agents/skills (the committed copy).
+.claude/skills/
