@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
-import { logos, messaging, verticalAccents } from "@/config/brand";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { messaging, verticalAccents } from "@/config/brand";
 import { VERTICAL_ORDER, verticals } from "@/config/verticals";
 import { PARTNERSHIP_ORDER, partnershipsMeta } from "@/config/partnerships";
 import { platformsMeta, platformStatusLabel } from "@/config/platforms";
@@ -9,9 +9,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { LinkCard, Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { Section } from "@/components/ui/section";
-import { Steps } from "@/components/ui/steps";
 import { StakeholderSelector } from "@/components/homepage/stakeholder-selector";
-import { EcosystemDiagram } from "@/components/homepage/ecosystem-diagram";
+import { EcosystemJourney } from "@/components/homepage/ecosystem-journey";
+import { JourneyChapter } from "@/components/homepage/journey-chapter";
+import { StepsTimeline } from "@/components/homepage/steps-timeline";
+import { EnterHeading } from "@/components/motion/enter-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getContentOverride, getPlatforms, getPublishedPosts, getVerifiedCities } from "@/lib/public-data";
 import { pageMetadata } from "@/lib/seo";
@@ -39,14 +41,15 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 2–3. Hero with primary and secondary calls to action */}
-      <section aria-labelledby="hero-heading" className="bg-white">
-        <div className="container-brand grid gap-12 py-14 md:py-20 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
+      {/* 2–3, 5, 6, 9. Hero and the ecosystem journey: one sticky 3D stage that morphs as the
+          verticals, platforms and connected-ecosystem chapters scroll past it. */}
+      <EcosystemJourney
+        nodes={VERTICAL_ORDER.map((k) => ({ key: k, name: verticals[k].name, color: verticalAccents[k].base }))}
+        platformCount={platforms.length}
+        hero={
+          <section aria-labelledby="hero-heading" className="hero-enter py-8 md:py-14 lg:py-16">
             <p className="mb-5 text-caption font-bold uppercase tracking-[0.08em] text-royal">Integrated Workforce &amp; Employment Solutions</p>
-            <h1 id="hero-heading" className="text-h1">
-              {override.title || messaging.positioning}
-            </h1>
+            <EnterHeading id="hero-heading" text={override.title || messaging.positioning} />
             <p className="mt-6 max-w-2xl text-body text-ink-600 md:text-lead">{override.lead || messaging.overview}</p>
             <p className="mt-4 text-small font-bold text-ink-700">{messaging.pillars}</p>
             <div className="mt-8 flex flex-wrap gap-3 max-sm:*:w-full">
@@ -57,22 +60,83 @@ export default async function HomePage() {
                 Submit a Hiring Requirement
               </ButtonLink>
             </div>
-          </div>
-          <div className="lg:col-span-5">
-            {/* Primary logo on Royal Blue, as presented in the brand book (p.10). */}
-            <div className="grid place-items-center rounded-card bg-royal px-8 py-10 sm:py-16 md:py-20">
-              <Image src={logos.horizontalWhite.src} alt="" width={320} height={73} unoptimized priority className="h-auto w-full max-w-[320px]" />
+            <a href="#verticals" className="mt-10 hidden items-center gap-2 text-small font-bold text-ink-600 transition-colors hover:text-ink lg:inline-flex">
+              <ArrowDown aria-hidden className="size-4" /> Scroll through the ecosystem
+            </a>
+          </section>
+        }
+      >
+        <JourneyChapter id="verticals" stage={1} eyebrow={messaging.ecosystem} title="Seven specialized verticals" intro="Each vertical focuses on one part of the employment journey. Together they work as one connected ecosystem.">
+          <ul className="divide-y divide-ink-100 border-y border-ink-100" data-reveal="stagger">
+            {VERTICAL_ORDER.map((k, i) => (
+              <li key={k} data-node={`v:${i}`}>
+                <Link
+                  href={`/verticals/${k}`}
+                  className="group -mx-3 flex items-center gap-4 rounded-control px-3 py-4 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--accent)_24%,white)] focus-visible:bg-[color-mix(in_srgb,var(--accent)_24%,white)]"
+                  style={{ "--accent": verticalAccents[k].tint } as React.CSSProperties}
+                >
+                  <span aria-hidden className="size-4 shrink-0 rounded-full transition-transform duration-150 group-hover:scale-125" style={{ backgroundColor: verticalAccents[k].base }} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-bold">{verticals[k].name}</span>
+                    <span className="block text-small text-ink-600">{verticals[k].coreOffer}</span>
+                    <span className="mt-1 block text-caption text-ink-500">{verticals[k].statusLabel}</span>
+                  </span>
+                  <ArrowRight aria-hidden className="size-5 shrink-0 text-ink-400 transition duration-150 group-hover:translate-x-[3px] group-hover:text-ink" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-col gap-4 rounded-card bg-royal p-6 text-white sm:flex-row sm:items-center sm:justify-between" data-reveal>
+            <div>
+              <p className="text-h4 font-extrabold text-white">Not sure where to start?</p>
+              <p className="mt-1 text-small text-white/90">Answer two quick questions and we will point you to the right team.</p>
             </div>
-            <ul className="mt-3 grid grid-cols-7 gap-1.5" aria-label="The seven Sania verticals">
-              {VERTICAL_ORDER.map((k) => (
-                <li key={k} className="h-3 rounded-full" style={{ backgroundColor: verticalAccents[k].base }}>
-                  <span className="sr-only">{verticals[k].name}</span>
-                </li>
-              ))}
-            </ul>
+            <ButtonLink href="/find-your-sania-solution" variant="inverse" className="shrink-0">
+              Find your solution
+            </ButtonLink>
           </div>
-        </div>
-      </section>
+        </JourneyChapter>
+
+        <JourneyChapter id="platforms" stage={2} eyebrow="Digital ecosystem" title="Four platforms in development" intro="Platform status is shown as it truly is. Sign-in links appear only once a platform is released and verified.">
+          <ul className="grid gap-3 sm:grid-cols-2" data-reveal="stagger">
+            {platforms.map((p, j) => (
+              <li key={p.key} data-node={`p:${j}`}>
+                <LinkCard href={platformsMeta[p.key].route} title={p.name} body={p.description} meta={<StatusBadge label={platformStatusLabel[p.status]} />} cta="Platform details" />
+              </li>
+            ))}
+          </ul>
+        </JourneyChapter>
+
+        <JourneyChapter id="ecosystem" stage={3} eyebrow="How it connects" title="One company. One connected ecosystem." intro={messaging.workThatWorksLead}>
+          <ol className="space-y-3" aria-label="Sania ecosystem structure" data-reveal="stagger">
+            <li className="rounded-card bg-royal px-6 py-5 text-white">
+              <p className="text-caption font-bold uppercase tracking-[0.08em] text-royal-200">Parent company</p>
+              <p className="text-h4 font-extrabold text-white">Sania Job Bowl Pvt. Ltd.</p>
+            </li>
+            <li className="rounded-card bg-athens px-6 py-5">
+              <p className="text-small font-bold">Seven specialized business verticals</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {VERTICAL_ORDER.map((k) => (
+                  <li key={k}>
+                    <Link href={`/verticals/${k}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-3.5 text-caption font-bold ring-1 ring-ink-100 transition-colors hover:bg-royal-50">
+                      <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: verticalAccents[k].base }} />
+                      {verticals[k].shortName}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+            <li className="rounded-card bg-athens px-6 py-5">
+              <p className="text-small font-bold">Four digital platforms</p>
+              <p className="mt-1 text-small text-ink-600">{platforms.map((p) => `${p.name.replace("Sania ", "")} (${platformStatusLabel[p.status]})`).join(" · ")}</p>
+            </li>
+            <li className="rounded-card border-2 border-dashed border-ink-200 px-6 py-5">
+              <p className="text-small font-bold">Secure internal operations</p>
+              <p className="text-caption text-ink-600">One enquiry system, department routing, consent records and access controls shared by every vertical.</p>
+            </li>
+          </ol>
+        </JourneyChapter>
+      </EcosystemJourney>
 
       {/* 4. Stakeholder discovery selector */}
       <Section id="audiences" tone="default" eyebrow="Find your path" title="I am a…" intro="Choose who you are to see the services, programs and next steps most relevant to you.">
@@ -87,41 +151,9 @@ export default async function HomePage() {
         />
       </Section>
 
-      {/* 5. Seven verticals */}
-      <Section id="verticals" tone="white" eyebrow={messaging.ecosystem} title="Seven specialized verticals" intro="Each vertical focuses on one part of the employment journey. Together they work as one connected ecosystem.">
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {VERTICAL_ORDER.map((k) => (
-            <li key={k}>
-              <LinkCard
-                href={`/verticals/${k}`}
-                title={verticals[k].name}
-                body={verticals[k].coreOffer}
-                accent={verticalAccents[k].base}
-                meta={<StatusBadge label={verticals[k].statusLabel} tone="neutral" />}
-                cta={`Explore ${verticals[k].shortName}`}
-              />
-            </li>
-          ))}
-          <li>
-            <div className="flex h-full flex-col justify-center rounded-card bg-royal p-8 text-white">
-              <p className="text-h4 font-extrabold text-white">Not sure where to start?</p>
-              <p className="mt-2 text-small text-white/90">Answer two quick questions and we will point you to the right team.</p>
-              <ButtonLink href="/find-your-sania-solution" variant="inverse" className="mt-5 self-start">
-                Find your solution
-              </ButtonLink>
-            </div>
-          </li>
-        </ul>
-      </Section>
-
-      {/* 6. Connected ecosystem */}
-      <Section id="ecosystem" tone="default" eyebrow="How it connects" title="One company. One connected ecosystem." intro={messaging.workThatWorksLead}>
-        <EcosystemDiagram platforms={platforms} />
-      </Section>
-
       {/* 7. How Sania works */}
       <Section id="how" tone="royal" eyebrow="How Sania works" title="From first enquiry to connected delivery">
-        <Steps steps={HOW_IT_WORKS} tone="dark" />
+        <StepsTimeline steps={HOW_IT_WORKS} />
       </Section>
 
       {/* 8. Industries and workforce solutions */}
@@ -147,17 +179,6 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </Section>
-
-      {/* 9. Digital platforms */}
-      <Section id="platforms" tone="default" eyebrow="Digital ecosystem" title="Four platforms in development" intro="Platform status is shown as it truly is. Sign-in links appear only once a platform is released and verified.">
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {platforms.map((p) => (
-            <li key={p.key}>
-              <LinkCard href={platformsMeta[p.key].route} title={p.name} body={p.description} meta={<StatusBadge label={platformStatusLabel[p.status]} />} cta="Platform details" />
-            </li>
-          ))}
-        </ul>
       </Section>
 
       {/* 10. Partnership opportunities */}

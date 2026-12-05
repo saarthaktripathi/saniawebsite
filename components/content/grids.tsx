@@ -6,6 +6,7 @@ import { FORMS } from "@/config/forms";
 import { DEPARTMENTS } from "@/config/departments";
 import { getContacts, getPlatforms } from "@/lib/public-data";
 import { LinkCard } from "@/components/ui/card";
+import { GenerativeArt } from "@/components/art/generative-art";
 import { StatusBadge } from "@/components/ui/badge";
 import { ContactPanel } from "@/components/verticals/contact-panel";
 
@@ -24,7 +25,7 @@ export function VerticalGrid({ title = "Explore the seven verticals", only }: { 
   const keys = only ?? VERTICAL_ORDER;
   return (
     <Wrap title={title}>
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
         {keys.map((k) => (
           <li key={k}>
             <LinkCard
@@ -34,6 +35,11 @@ export function VerticalGrid({ title = "Explore the seven verticals", only }: { 
               accent={verticalAccents[k].base}
               meta={<StatusBadge label={verticals[k].statusLabel} tone="neutral" />}
               cta={`Explore ${verticals[k].shortName}`}
+              media={
+                <div className="size-full p-1" style={{ backgroundColor: verticalAccents[k].base }}>
+                  <GenerativeArt vertical={k} />
+                </div>
+              }
             />
           </li>
         ))}
@@ -45,7 +51,7 @@ export function VerticalGrid({ title = "Explore the seven verticals", only }: { 
 export function PartnerGrid() {
   return (
     <Wrap title="Choose your partnership type">
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
         {PARTNERSHIP_ORDER.map((k) => (
           <li key={k}>
             <LinkCard href={`/partnerships/${k}`} title={partnershipsMeta[k].name} body={partnershipsMeta[k].summary} cta="Requirements and process" />

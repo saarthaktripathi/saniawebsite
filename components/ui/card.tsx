@@ -15,6 +15,7 @@ export function LinkCard({
   accent,
   cta = "Learn more",
   headingLevel = 3,
+  media,
 }: {
   href: string;
   title: string;
@@ -23,10 +24,17 @@ export function LinkCard({
   accent?: string;
   cta?: string;
   headingLevel?: 2 | 3 | 4;
+  /** Decorative visual above the content, e.g. a vertical's generative art. */
+  media?: ReactNode;
 }) {
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   return (
-    <div className="group relative flex h-full flex-col rounded-card bg-white p-6 shadow-card transition-shadow hover:shadow-lg md:p-8">
+    <div className="lift group relative flex h-full flex-col rounded-card bg-white p-6 shadow-card hover:shadow-lg md:p-8">
+      {media && (
+        <div aria-hidden className="-mx-3 -mt-3 mb-5 h-36 overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] md:-mx-5 md:-mt-5">
+          {media}
+        </div>
+      )}
       {accent && <span aria-hidden className="mb-5 block h-1.5 w-12 rounded-full" style={{ backgroundColor: accent }} />}
       {meta && <div className="mb-3">{meta}</div>}
       <H className="text-h4 font-bold">

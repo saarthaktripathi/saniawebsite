@@ -38,7 +38,7 @@ export function Section({
     <section id={id} aria-labelledby={title ? headingId : undefined} className={`${tones[tone]} py-14 md:py-20 ${className}`}>
       <div className="container-brand">
         {(eyebrow || title || intro) && (
-          <header className="mb-8 max-w-3xl md:mb-12">
+          <header className="mb-8 max-w-3xl md:mb-12" data-reveal>
             {eyebrow && (
               <p className={`mb-3 text-caption font-bold uppercase tracking-[0.08em] ${tone === "royal" || tone === "ink" ? "text-royal-200" : "text-royal"}`}>
                 {eyebrow}

@@ -175,3 +175,120 @@
   & h3 { font-size: var(--text-h4); font-weight: 700; margin-block: 1.5rem 0.5rem; }
   & a { color: var(--color-royal); text-decoration: underline; }
 }
+
+/*
+ * Motion layer. Timings follow the taste-skill tokens: ease-out for UI, a settling curve for
+ * entrances, transform/opacity/filter only, nothing that overshoots. The global reduced-motion
+ * rule above collapses every animation and transition to its end state.
+ */
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hero entrance: the h1 rises word by word out of masks, then its column fades up. Once a visit. */
+.enter-mask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+  padding-bottom: 0.06em;
+}
+.enter-word {
+  display: inline-block;
+  animation: enter-word 700ms var(--ease-enter) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 60ms);
+}
+@keyframes enter-word {
+  from { transform: translateY(105%); }
+}
+.hero-enter > :not(h1) {
+  animation: enter-fade 520ms var(--ease-enter) both;
+}
+.hero-enter > :nth-child(1) { animation-delay: 0ms; }
+.hero-enter > :nth-child(3) { animation-delay: 380ms; }
+.hero-enter > :nth-child(4) { animation-delay: 440ms; }
+.hero-enter > :nth-child(5) { animation-delay: 500ms; }
+.hero-enter > :nth-child(6) { animation-delay: 620ms; }
+@keyframes enter-fade {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/*
+ * Reveal and morph: a block rises, unmasks from the top and sharpens out of a soft blur, once, as it
+ * enters. No opacity is involved, so text keeps its full contrast at every frame of the motion.
+ */
+html.reveal-on [data-reveal]:not([data-reveal="stagger"], header),
+html.reveal-on [data-reveal="stagger"] > * {
+  transition:
+    clip-path 750ms var(--ease-enter),
+    transform 750ms var(--ease-enter),
+    filter 650ms var(--ease-enter);
+  transition-delay: calc(min(var(--ri, 0), 8) * 70ms);
+  /* The open mask overhangs the box so shadows, focus rings and the hover lift are never cut. */
+  clip-path: inset(-40px);
+}
+html.reveal-on [data-reveal]:not([data-reveal="stagger"], header):not(.is-in),
+html.reveal-on [data-reveal="stagger"]:not(.is-in) > * {
+  clip-path: inset(-40px -40px 100% -40px);
+  transform: translateY(24px) scale(0.985);
+  filter: blur(6px);
+}
+[data-reveal="stagger"] > :nth-child(2) { --ri: 1; }
+[data-reveal="stagger"] > :nth-child(3) { --ri: 2; }
+[data-reveal="stagger"] > :nth-child(4) { --ri: 3; }
+[data-reveal="stagger"] > :nth-child(5) { --ri: 4; }
+[data-reveal="stagger"] > :nth-child(6) { --ri: 5; }
+[data-reveal="stagger"] > :nth-child(7) { --ri: 6; }
+[data-reveal="stagger"] > :nth-child(n + 8) { --ri: 7; }
+/* A section header's lines rise out of their own masks one after another. */
+html.reveal-on header[data-reveal] > * {
+  transition: clip-path 650ms var(--ease-enter), transform 700ms var(--ease-enter);
+  clip-path: inset(-0.3em);
+}
+html.reveal-on header[data-reveal] > :nth-child(2) { transition-delay: 80ms; }
+html.reveal-on header[data-reveal] > :nth-child(3) { transition-delay: 160ms; }
+html.reveal-on header[data-reveal]:not(.is-in) > * {
+  clip-path: inset(-0.3em -0.3em 100% -0.3em);
+  transform: translateY(16px);
+}
+
+/* Linked cards lift 2px on hover (taste-skill hover layer). */
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Forms: errors arrive under their field, an invalid field shakes once, ticks draw in. */
+@keyframes field-error {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.field-error {
+  animation: field-error 200ms var(--ease) both;
+}
+@keyframes field-shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.field-shake {
+  animation: field-shake 360ms var(--ease) 1;
+}
+@keyframes tick-draw {
+  from { stroke-dashoffset: 24; }
+}
+.tick-draw path {
+  stroke-dasharray: 24;
+  animation: tick-draw 320ms var(--ease) both;
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+.slide-down {
+  animation: slide-down 260ms var(--ease) both;
+}

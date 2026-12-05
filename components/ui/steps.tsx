@@ -2,7 +2,7 @@ import type { Step } from "@/content/types";
 
 export function Steps({ steps, tone = "light" }: { steps: Step[]; tone?: "light" | "dark" }) {
   return (
-    <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
       {steps.map((s, i) => (
         <li key={s.title} className={`flex gap-4 rounded-card p-6 ${tone === "dark" ? "bg-white/10" : "bg-white shadow-card"}`}>
           <span
@@ -28,7 +28,7 @@ export function Steps({ steps, tone = "light" }: { steps: Step[]; tone?: "light"
 
 export function CheckList({ items, columns = 2 }: { items: string[]; columns?: 1 | 2 }) {
   return (
-    <ul className={`grid gap-3 ${columns === 2 ? "md:grid-cols-2" : ""}`}>
+    <ul className={`grid gap-3 ${columns === 2 ? "md:grid-cols-2" : ""}`} data-reveal="stagger">
       {items.map((item) => (
         <li key={item} className="flex gap-3 rounded-control bg-white p-4 text-small shadow-card md:text-body">
           <svg aria-hidden viewBox="0 0 20 20" className="mt-1 size-5 shrink-0 text-royal" fill="currentColor">

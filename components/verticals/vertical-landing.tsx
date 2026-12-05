@@ -14,31 +14,38 @@ import { Card, LinkCard } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { Section } from "@/components/ui/section";
 import { CheckList, Steps } from "@/components/ui/steps";
+import { GenerativeArt } from "@/components/art/generative-art";
 import { FeatureBlock } from "./feature-block";
 import { ContactPanel } from "./contact-panel";
 
+/** The vertical's approved logo on its brand colour, over its generative artwork. */
 export function VerticalLogoCard({ verticalKey }: { verticalKey: VerticalContent["key"] }) {
   const accent = verticalAccents[verticalKey];
   const src = (logos.verticals as Record<string, string>)[verticalKey];
   return (
-    <div className="rounded-card p-8 sm:p-10 md:p-14" style={{ backgroundColor: accent.base }}>
-      {src ? (
-        <Image src={src} alt={verticals[verticalKey].name} width={256} height={104} unoptimized className="mx-auto h-auto w-full max-w-[256px]" />
-      ) : (
-        // No approved vertical lockup exists for this vertical (docs/content-gaps.md): show the
-        // approved parent logo and the vertical name as plain text, never a fabricated lockup.
-        <div className="text-center">
-          <Image src={logos.horizontalWhite.src} alt="Sania Job Bowl" width={240} height={55} unoptimized className="mx-auto h-auto w-full max-w-[240px]" />
-          <p className="mt-5 text-h4 font-bold text-white">{verticals[verticalKey].shortName}</p>
-        </div>
-      )}
+    <div className="flex flex-col overflow-hidden rounded-card" style={{ backgroundColor: accent.base }}>
+      <div className="px-8 pt-8 sm:px-10 sm:pt-10">
+        {src ? (
+          <Image src={src} alt={verticals[verticalKey].name} width={256} height={104} unoptimized className="h-auto w-full max-w-[220px]" />
+        ) : (
+          // No approved vertical lockup exists for this vertical (docs/content-gaps.md): show the
+          // approved parent logo and the vertical name as plain text, never a fabricated lockup.
+          <div>
+            <Image src={logos.horizontalWhite.src} alt="Sania Job Bowl" width={240} height={55} unoptimized className="h-auto w-full max-w-[200px]" />
+            <p className="mt-3 text-h4 font-bold text-white">{verticals[verticalKey].shortName}</p>
+          </div>
+        )}
+      </div>
+      <div className="aspect-[16/10] w-full px-3 pb-3">
+        <GenerativeArt vertical={verticalKey} />
+      </div>
     </div>
   );
 }
 
 function CardsGrid({ items }: { items: { title: string; body: string }[] }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
       {items.map((it) => (
         <Card key={it.title} className="h-full">
           <h3 className="text-h4 font-bold">{it.title}</h3>
@@ -109,7 +116,7 @@ export function VerticalLanding({
     ),
     operationalProcess: (tone) => (
       <Section key="ops" id="process" tone={tone} eyebrow="Operational process" title={c.operationalProcess.title} intro={c.operationalProcess.intro}>
-        <ol className="relative space-y-4 border-l-2 pl-6 md:pl-8" style={{ borderColor: accent.base }}>
+        <ol className="relative space-y-4 border-l-2 pl-6 md:pl-8" data-reveal="stagger" style={{ borderColor: accent.base }}>
           {c.operationalProcess.steps.map((s, i) => (
             <li key={s.title} className="relative rounded-card bg-white p-5 shadow-card md:p-6">
               <span aria-hidden className="absolute -left-[33px] top-6 size-4 rounded-full ring-4 ring-white md:-left-[41px]" style={{ backgroundColor: accent.base }} />
@@ -136,7 +143,7 @@ export function VerticalLanding({
     ),
     connected: (tone) => (
       <Section key="connected" id="connected" tone={tone} eyebrow="Connected verticals" title={c.connected.title} intro={c.connected.intro}>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
           {c.connected.items.map((item) => (
             <LinkCard
               key={item.key}
@@ -177,7 +184,7 @@ export function VerticalLanding({
     ),
     coverage: (tone) => (
       <Section key="coverage" id="coverage" tone={tone} eyebrow="Coverage and limitations" title={c.coverage.title} intro={c.coverage.summary}>
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2" data-reveal="stagger">
           {c.coverage.limitations.map((l) => (
             <li key={l} className="rounded-control border-l-4 bg-white p-4 text-small shadow-card md:text-body" style={{ borderColor: accent.base }}>
               {l}
@@ -204,7 +211,7 @@ export function VerticalLanding({
     topics: (tone) => (
       <Section key="topics" id="explore" tone={tone} eyebrow={`Explore ${meta.shortName}`} title="Detailed guides">
         <nav aria-label={`${meta.shortName} pages`}>
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
             {c.topics.map((t) => (
               <li key={t.slug}>
                 <LinkCard href={`${base}/${t.slug}`} title={t.title} body={t.summary} accent={accent.base} cta="Read guide" />
