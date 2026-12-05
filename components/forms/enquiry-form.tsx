@@ -209,7 +209,7 @@ export function EnquiryForm({ form, defaults = {} }: { form: FormDef; defaults?:
       onSubmit={onSubmit}
       aria-labelledby="enquiry-form-title"
       className="rounded-card bg-surface p-5 shadow-card sm:p-6 md:p-10"
-      style={{ "--accent": accent.deep, "--accent-ring": `color-mix(in srgb, ${accent.base} 22%, transparent)` } as React.CSSProperties}
+      style={{ "--form-accent": accent.base, "--form-ring": `color-mix(in srgb, ${accent.base} 26%, transparent)` } as React.CSSProperties}
     >
       <h2 id="enquiry-form-title" className="text-h3 font-extrabold">
         {form.title}
@@ -422,7 +422,7 @@ function Checkbox({
 /** A section card: its number turns into a drawn tick once every required field in it passes. */
 function Part({ n, title, complete, children, className = "" }: { n: number; title: string; complete: boolean; children: ReactNode; className?: string }) {
   return (
-    <fieldset className={`mt-6 rounded-card border-2 border-line p-5 transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_4px_var(--accent-ring)] md:p-6 ${className}`}>
+    <fieldset className={`mt-6 rounded-card border-2 border-line p-5 transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--form-accent)] focus-within:shadow-[0_0_0_4px_var(--form-ring)] md:p-6 ${className}`}>
       <legend className="flex items-center gap-3 px-2 text-h4 font-bold">
         <span
           aria-hidden

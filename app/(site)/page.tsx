@@ -72,8 +72,8 @@ export default async function HomePage() {
               <li key={k} data-node={`v:${i}`}>
                 <Link
                   href={`/verticals/${k}`}
-                  className="group -mx-3 flex items-center gap-4 rounded-control px-3 py-4 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--accent)_24%,white)] focus-visible:bg-[color-mix(in_srgb,var(--accent)_24%,white)]"
-                  style={{ "--accent": verticalAccents[k].tint } as React.CSSProperties}
+                  className="group -mx-3 flex items-center gap-4 rounded-control px-3 py-4 transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--row-tint)_16%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--row-tint)_16%,transparent)]"
+                  style={{ "--row-tint": verticalAccents[k].tint } as React.CSSProperties}
                 >
                   <span aria-hidden className="size-4 shrink-0 rounded-full transition-transform duration-150 group-hover:scale-125" style={{ backgroundColor: verticalAccents[k].base }} />
                   <span className="min-w-0 flex-1">

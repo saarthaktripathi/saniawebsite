@@ -164,7 +164,7 @@ export function FigureHero({
                   onPointerLeave={() => hover(null)}
                   onFocus={() => hover(i)}
                   onBlur={() => hover(null)}
-                  className={`absolute left-0 top-0 max-w-[9rem] rounded-full sm:max-w-[11.5rem] border px-3 py-1.5 text-left text-caption font-bold leading-tight transition-[background-color,border-color,color,opacity] duration-200 ${
+                  className={`absolute left-0 top-0 max-w-[9rem] rounded-full sm:max-w-[11.5rem] border px-3 py-1.5 text-left text-caption font-bold leading-tight transition-[opacity,box-shadow] duration-200 ${
                     ready ? "" : "opacity-0"
                   } ${active === i ? "border-transparent bg-white text-ink shadow-lift" : "border-line-strong bg-ink/85 text-fg hover:bg-ink"}`}
                 >
